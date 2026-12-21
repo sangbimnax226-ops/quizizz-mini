@@ -62,75 +62,41 @@ async function fbRequest(path, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
   }
 }
 
-async function fbGet(path) {
-  return await fbRequest(path, { cache: 'no-store' });
-}
-
+async function fbGet(path) { return await fbRequest(path, { cache: 'no-store' }); }
 async function fbPut(path, data) {
-  return await fbRequest(path, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
+  return await fbRequest(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 }
-
 async function fbPatch(path, data) {
-  return await fbRequest(path, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
+  return await fbRequest(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 }
-
 async function fbPost(path, data) {
-  return await fbRequest(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
+  return await fbRequest(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 }
-
-async function fbDelete(path) {
-  return await fbRequest(path, { method: 'DELETE' });
-}
+async function fbDelete(path) { return await fbRequest(path, { method: 'DELETE' }); }
 
 function getGeminiApiKey() {
-  try {
-    return (localStorage.getItem(GEMINI_STORAGE_KEY) || '').trim();
-  } catch (e) {
-    return '';
-  }
+  try { return (localStorage.getItem(GEMINI_STORAGE_KEY) || '').trim(); } catch (e) { return ''; }
 }
-
 function setGeminiApiKey(key) {
   try {
     const clean = String(key || '').trim();
     if (clean) localStorage.setItem(GEMINI_STORAGE_KEY, clean);
     else localStorage.removeItem(GEMINI_STORAGE_KEY);
     return true;
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
-
 function validateGeminiKeyFormat(rawKey) {
   const trimmed = String(rawKey || '').trim();
-  if (!trimmed) {
-    return { ok: false, message: 'Hãy dán Gemini API Key trước khi lưu.' };
-  }
-  if (/\s/.test(trimmed)) {
-    return { ok: false, message: 'API Key chứa khoảng trắng. Kiểm tra lại trước khi lưu.' };
-  }
-  if (trimmed.length < 20) {
-    return { ok: false, message: 'API Key quá ngắn, có thể bị copy thiếu ký tự.' };
-  }
+  if (!trimmed) return { ok: false, message: 'Hãy dán Gemini API Key trước khi lưu.' };
+  if (/\s/.test(trimmed)) return { ok: false, message: 'API Key chứa khoảng trắng. Kiểm tra lại trước khi lưu.' };
+  if (trimmed.length < 20) return { ok: false, message: 'API Key quá ngắn, có thể bị copy thiếu ký tự.' };
   return { ok: true, value: trimmed };
 }
 
 function formatMultilineHtml(rawText) {
   const safe = escapeHtml(String(rawText || '').trim());
   return safe
-    .replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-extrabold">$1</strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-extrabold">$1</strong>')
     .replace(/\n/g, '<br />');
 }
 
@@ -153,20 +119,13 @@ function buildQuestionContextPrompt(item, setName = '') {
   const options = Array.isArray(item.shuffledOptions)
     ? item.shuffledOptions
     : (item.options || []).map((text, i) => ({ text, isCorrect: i === item.correctIndex }));
-
-  const optLines = options.map((o, i) => {
-    const tag = o.isCorrect ? ' [Đúng]' : '';
-    return `${letters[i] || i + 1}. ${o.text}${tag}`;
-  }).join('\n');
-
+  const optLines = options.map((o, i) => `${letters[i] || i + 1}. ${o.text}${o.isCorrect ? ' [Đúng]' : ''}`).join('\n');
   const userLine = item.timedOut
     ? 'Hết giờ'
     : (item.userChoiceIndex >= 0 && options[item.userChoiceIndex]
       ? `${letters[item.userChoiceIndex] || item.userChoiceIndex + 1}. ${options[item.userChoiceIndex].text}`
       : 'Không rõ');
-
   const noteLine = item.explanation ? `Ghi chú sẵn:\n${item.explanation}` : '';
-
   return [
     'Giải thích ngắn gọn, trọng tâm câu trắc nghiệm này bằng tiếng Việt:',
     setName ? `Đề: ${setName}` : '',
@@ -181,18 +140,12 @@ function buildQuestionContextPrompt(item, setName = '') {
 function formatGeminiError(status, apiMsg, modelName = '') {
   if (status === 429) {
     const lower = String(apiMsg || '').toLowerCase();
-    const isDaily = lower.includes('day') || lower.includes('rpd') || lower.includes('daily');
-    if (isDaily) {
-      return `Đã chạm hạn mức lượt gọi theo ngày (RPD) của gói miễn phí (${apiMsg}). Vui lòng chờ đến chu kỳ reset ngày.`;
-    }
-    return `Đã chạm giới hạn tốc độ gọi mỗi phút (RPM/TPM) của gói miễn phí (${apiMsg}). Thử lại sau 30–60 giây.`;
+    return (lower.includes('day') || lower.includes('rpd') || lower.includes('daily'))
+      ? `Đã chạm hạn mức lượt gọi theo ngày (RPD) của gói miễn phí (${apiMsg}).`
+      : `Đã chạm giới hạn tốc độ gọi mỗi phút (RPM/TPM) của gói miễn phí (${apiMsg}). Thử lại sau 30–60 giây.`;
   }
-  if (status === 400 || status === 403) {
-    return `API Key không hợp lệ hoặc bị từ chối (${apiMsg}). Kiểm tra lại trong nút AI Key.`;
-  }
-  if (status === 404) {
-    return `Model "${modelName}" không khả dụng trên dự án hiện tại (${apiMsg}).`;
-  }
+  if (status === 400 || status === 403) return `API Key không hợp lệ hoặc bị từ chối (${apiMsg}).`;
+  if (status === 404) return `Model "${modelName}" không khả dụng trên dự án hiện tại (${apiMsg}).`;
   return `Lỗi gọi Gemini API: ${apiMsg}`;
 }
 
@@ -200,7 +153,6 @@ async function callSingleGeminiModel(modelName, promptText, apiKey) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), GEMINI_CONFIG.timeoutMs);
-
   try {
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -208,29 +160,20 @@ async function callSingleGeminiModel(modelName, promptText, apiKey) {
       signal: controller.signal,
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: promptText }] }],
-        generationConfig: {
-          temperature: GEMINI_CONFIG.temperature,
-          maxOutputTokens: GEMINI_CONFIG.maxOutputTokens
-        }
+        generationConfig: { temperature: GEMINI_CONFIG.temperature, maxOutputTokens: GEMINI_CONFIG.maxOutputTokens }
       })
     });
-
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const apiMsg = data?.error?.message || `HTTP ${res.status}`;
       const lower = apiMsg.toLowerCase();
-      const overloaded = res.status === 503 || res.status === 429 || lower.includes('high demand') || lower.includes('overloaded');
       const err = new Error(formatGeminiError(res.status, apiMsg, modelName));
-      err.overloaded = overloaded;
+      err.overloaded = res.status === 503 || res.status === 429 || lower.includes('high demand') || lower.includes('overloaded');
       err.status = res.status;
       throw err;
     }
-
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const text = parts.map(p => p.text || '').join('').trim();
-    if (!text) {
-      throw new Error('Gemini không trả về nội dung giải thích cho câu hỏi này.');
-    }
+    const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+    if (!text) throw new Error('Gemini không trả về nội dung giải thích cho câu hỏi này.');
     return { text, modelUsed: modelName };
   } catch (err) {
     if (err?.name === 'AbortError') {
@@ -246,16 +189,11 @@ async function callSingleGeminiModel(modelName, promptText, apiKey) {
 
 async function requestGeminiExplanation(promptText) {
   const apiKey = getGeminiApiKey();
-  if (!apiKey) {
-    throw new Error('NO_API_KEY');
-  }
-
+  if (!apiKey) throw new Error('NO_API_KEY');
   const modelList = Array.isArray(GEMINI_CONFIG.models) && GEMINI_CONFIG.models.length
     ? GEMINI_CONFIG.models
-    : [GEMINI_CONFIG.model || 'gemini-3.8-flash'];
-
+    : ['gemini-3.8-flash'];
   let lastError = null;
-
   for (const modelName of modelList) {
     for (let attempt = 0; attempt <= GEMINI_CONFIG.retryPerModel; attempt++) {
       try {
@@ -270,7 +208,6 @@ async function requestGeminiExplanation(promptText) {
       }
     }
   }
-
   throw lastError || new Error('Không thể lấy giải thích từ Gemini.');
 }
 
@@ -279,7 +216,6 @@ const LOCAL_PREF_KEY = 'quizizz_mini_pref_v3';
 const SoundEngine = (() => {
   let audioCtx = null;
   let enabled = true;
-
   function getContext() {
     if (!enabled) return null;
     try {
@@ -289,11 +225,8 @@ const SoundEngine = (() => {
       }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
-    } catch (e) {
-      return null;
-    }
+    } catch (e) { return null; }
   }
-
   function tone(freq, duration, type = 'sine', delay = 0, peak = 0.14) {
     const ctx = getContext();
     if (!ctx) return;
@@ -312,13 +245,9 @@ const SoundEngine = (() => {
       osc.stop(t0 + duration + 0.02);
     } catch (e) {}
   }
-
   return {
     isEnabled: () => enabled,
-    setEnabled: (v) => {
-      enabled = Boolean(v);
-      if (enabled) getContext();
-    },
+    setEnabled: (v) => { enabled = Boolean(v); if (enabled) getContext(); },
     click: () => tone(540, 0.06, 'triangle', 0, 0.08),
     tick: (urgent = false) => tone(urgent ? 920 : 660, 0.055, 'sine', 0, urgent ? 0.11 : 0.05),
     correct: (streak = 1) => {
@@ -351,23 +280,20 @@ function sanitizeQuestions(rawList) {
       id: q.id || `q-${idx}-${Date.now()}`,
       question: String(q.question).trim(),
       options: q.options.map(o => String(o || '').trim()),
-      correctIndex: Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex <= 3
-        ? q.correctIndex
-        : 0,
-      timeLimit: Number.isFinite(Number(q.timeLimit))
-        ? Math.max(5, Math.min(300, Math.round(Number(q.timeLimit))))
-        : 20,
+      correctIndex: Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex <= 3 ? q.correctIndex : 0,
+      timeLimit: Number.isFinite(Number(q.timeLimit)) ? Math.max(5, Math.min(300, Math.round(Number(q.timeLimit)))) : 20,
       explanation: String(q.explanation || '').trim()
     }))
     .filter(q => q.question && q.options.every(Boolean));
 }
 
-function makeMetaEntry(id, name = 'Đề 1', questionCount = 0, pinned = false, updatedAt = Date.now()) {
+function makeMetaEntry(id, name = 'Đề 1', questionCount = 0, pinned = false, updatedAt = Date.now(), locked = false) {
   return {
     id: String(id || `set-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
     name: String(name || 'Đề 1').trim() || 'Đề 1',
     questionCount: Math.max(0, Number(questionCount) || 0),
     pinned: Boolean(pinned),
+    locked: Boolean(locked),
     updatedAt: Number(updatedAt) || Date.now()
   };
 }
@@ -388,7 +314,8 @@ function normalizeMetaList(rawMeta) {
       m.name || `Đề ${idx + 1}`,
       m.questionCount,
       m.pinned,
-      m.updatedAt
+      m.updatedAt,
+      m.locked
     ));
   return sortMetaPinnedFirst(mapped);
 }
@@ -397,9 +324,7 @@ function loadLightweightPref() {
   try {
     const raw = localStorage.getItem(LOCAL_PREF_KEY);
     return raw ? JSON.parse(raw) : null;
-  } catch (e) {
-    return null;
-  }
+  } catch (e) { return null; }
 }
 
 function saveLightweightPref() {
@@ -418,11 +343,9 @@ function saveLightweightPref() {
 }
 
 const pref = loadLightweightPref();
-const initialDefault = makeMetaEntry(`set-${Date.now()}`, 'Đề 1', 0, false);
+const initialDefault = makeMetaEntry(`set-${Date.now()}`, 'Đề 1', 0, false, Date.now(), false);
 const initialMeta = pref?.setsMeta?.length ? normalizeMetaList(pref.setsMeta) : [initialDefault];
-const initialActiveId = initialMeta.some(m => m.id === pref?.activeSetId)
-  ? pref.activeSetId
-  : initialMeta[0].id;
+const initialActiveId = initialMeta.some(m => m.id === pref?.activeSetId) ? pref.activeSetId : initialMeta[0].id;
 
 const initialQuestionsMap = {};
 if (pref?.activeSetCache?.id && Array.isArray(pref.activeSetCache.questions)) {
@@ -498,6 +421,8 @@ const dom = {
   lobbyStatusBadge: document.getElementById('lobbyStatusBadge'),
   cloudSyncBadge: document.getElementById('cloudSyncBadge'),
   activeSetTitleDisplay: document.getElementById('activeSetTitleDisplay'),
+  activeSetLockBadge: document.getElementById('activeSetLockBadge'),
+  lockSetBtn: document.getElementById('lockSetBtn'),
   pinSetBtn: document.getElementById('pinSetBtn'),
   duplicateSetBtn: document.getElementById('duplicateSetBtn'),
   deleteCurrentSetBtn: document.getElementById('deleteCurrentSetBtn'),
@@ -597,9 +522,7 @@ function setGeminiKeyInputVisibility(visible) {
 
 function updateAiKeyBadge() {
   const hasKey = Boolean(getGeminiApiKey());
-  if (dom.aiKeyStatusLabel) {
-    dom.aiKeyStatusLabel.textContent = hasKey ? 'AI Key ✓' : 'AI Key';
-  }
+  if (dom.aiKeyStatusLabel) dom.aiKeyStatusLabel.textContent = hasKey ? 'AI Key ✓' : 'AI Key';
   if (dom.aiKeySavedHint) {
     dom.aiKeySavedHint.textContent = hasKey
       ? 'Đang có khóa lưu trên trình duyệt này (ẩn để bảo mật).'
@@ -624,35 +547,28 @@ function closeAiKeyModal() {
 
 function renderAiResultHtml(entry) {
   const text = typeof entry === 'string' ? entry : (entry?.text || '');
-  const modelName = (typeof entry === 'object' && entry?.modelUsed)
-    || (GEMINI_CONFIG.models && GEMINI_CONFIG.models[0])
-    || GEMINI_CONFIG.model
-    || 'Gemini';
-  return `<div class="text-[11px] font-extrabold text-[#ffd000] uppercase tracking-wider">✨ Giải thích từ Gemini (${escapeHtml(modelName)})</div><p>${formatMultilineHtml(text)}</p>`;
+  const modelName = (typeof entry === 'object' && entry?.modelUsed) || GEMINI_CONFIG.models[0] || 'Gemini';
+  return `<div class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">✨ Giải thích từ Gemini (${escapeHtml(modelName)})</div><p>${formatMultilineHtml(text)}</p>`;
 }
 
 function escapeHtml(str) {
   return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
 
 function showToast(message, type = 'info') {
   if (!dom.toastContainer) return;
   const styles = {
-    success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-100',
-    error: 'bg-rose-950/95 border-rose-400/50 text-rose-100',
-    info: 'bg-[#2e0f3d]/95 border-[#ff2a85]/50 text-purple-100'
+    success: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+    error: 'bg-rose-50 border-rose-300 text-rose-900',
+    info: 'bg-white border-sky-300 text-slate-900'
   };
   const icon = type === 'success' ? '✅' : type === 'error' ? '⚠️' : '✨';
   const toast = document.createElement('div');
-  toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-pop-in ${styles[type] || styles.info}`;
+  toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-pop-in ${styles[type] || styles.info}`;
   toast.innerHTML = `<span class="text-base shrink-0">${icon}</span><span class="flex-1">${escapeHtml(message)}</span>`;
   dom.toastContainer.appendChild(toast);
-
   setTimeout(() => {
     toast.style.opacity = '0';
     toast.style.transform = 'translateY(-6px)';
@@ -674,9 +590,14 @@ function canEditContent() {
   return state.isOwner || state.guestApproved;
 }
 
-function requireEditor(actionLabel = 'chỉnh sửa/thêm/xóa bộ đề') {
+function canAccessSet(meta) {
+  if (!meta) return true;
+  return !meta.locked || canEditContent();
+}
+
+function requireEditor(actionLabel = 'chỉnh sửa/thêm/xóa/khóa bộ đề') {
   if (canEditContent()) return true;
-  showToast(`Chỉ chủ sở hữu hoặc người được duyệt mới được ${actionLabel}.`, 'error');
+  showToast(`Cần quyền chỉnh sửa (mã PIN hoặc được duyệt) để ${actionLabel}.`, 'error');
   dom.guestRequestPanel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   return false;
 }
@@ -691,15 +612,15 @@ function unlockOwnerMode() {
   const pin = dom.ownerPinInput?.value.trim() || '';
   if (pin !== OWNER_PIN_CODE) {
     SoundEngine.wrong();
-    showToast('Mã PIN chủ sở hữu chưa đúng.', 'error');
+    showToast('Mã PIN quyền sửa chưa đúng.', 'error');
     return;
   }
   setOwnerUnlocked(true, true);
   state.isOwner = true;
   if (dom.ownerPinInput) dom.ownerPinInput.value = '';
   SoundEngine.correct(1);
-  showToast('Đã mở quyền Chủ sở hữu!', 'success');
-  syncRoleUI();
+  showToast('Đã mở quyền chỉnh sửa & quản lý khóa đề!', 'success');
+  syncAllUI();
   loadAccessRequests();
 }
 
@@ -708,19 +629,18 @@ function lockOwnerMode() {
   setOwnerUnlocked(false, true);
   state.isOwner = false;
   resetDeleteGuard();
-  syncRoleUI();
-  showToast('Đã khóa về chế độ Xem & Chơi.', 'info');
+  syncAllUI();
+  showToast('Đã khóa quyền chỉnh sửa về chế độ Xem & Chơi.', 'info');
 }
 
 async function submitEditRequest() {
   const requester = dom.guestNameInput?.value.trim() || 'Người dùng ẩn danh';
   const reason = dom.guestReasonInput?.value.trim() || '';
   if (!reason) {
-    showToast('Vui lòng nhập nội dung/lý do cần sửa đề.', 'error');
+    showToast('Vui lòng nhập nội dung/lý do cần mở đề hoặc sửa.', 'error');
     dom.guestReasonInput?.focus();
     return;
   }
-
   setBusyState(true);
   try {
     const activeMeta = getActiveMeta();
@@ -764,19 +684,19 @@ async function checkGuestRequestStatus() {
     } else if (req.status === 'approved') {
       state.guestApproved = true;
       if (dom.guestRequestStatusText) {
-        dom.guestRequestStatusText.className = 'text-xs font-extrabold text-emerald-300';
-        dom.guestRequestStatusText.textContent = '✅ Đã được chủ sở hữu chấp nhận quyền sửa!';
+        dom.guestRequestStatusText.className = 'text-xs font-extrabold text-emerald-700';
+        dom.guestRequestStatusText.textContent = '✅ Đã được cấp quyền sửa & mở đề!';
       }
     } else if (req.status === 'rejected') {
       state.guestApproved = false;
       if (dom.guestRequestStatusText) {
-        dom.guestRequestStatusText.className = 'text-xs font-extrabold text-rose-300';
+        dom.guestRequestStatusText.className = 'text-xs font-extrabold text-rose-700';
         dom.guestRequestStatusText.textContent = '⛔ Yêu cầu của bạn đã bị từ chối.';
       }
     } else {
       state.guestApproved = false;
       if (dom.guestRequestStatusText) {
-        dom.guestRequestStatusText.className = 'text-xs font-bold text-amber-200';
+        dom.guestRequestStatusText.className = 'text-xs font-bold text-amber-800';
         dom.guestRequestStatusText.textContent = '⏳ Đang chờ chủ sở hữu duyệt...';
       }
     }
@@ -788,13 +708,9 @@ async function loadAccessRequests() {
   if (!state.isOwner) return;
   try {
     const raw = await fbGet(REQUESTS_ENDPOINT);
-    if (!raw || typeof raw !== 'object') {
-      state.accessRequests = [];
-    } else {
-      state.accessRequests = Object.entries(raw)
-        .map(([key, val]) => ({ id: key, ...val }))
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    }
+    state.accessRequests = (!raw || typeof raw !== 'object')
+      ? []
+      : Object.entries(raw).map(([key, val]) => ({ id: key, ...val })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     renderOwnerRequests();
   } catch (e) {}
 }
@@ -802,18 +718,10 @@ async function loadAccessRequests() {
 async function decideAccessRequest(reqId, decision) {
   if (!requireOwnerOnly('duyệt yêu cầu quyền sửa') || !reqId) return;
   try {
-    await fbPatch(`/quizizz_mini/access_requests/${encodeURIComponent(reqId)}.json`, {
-      status: decision,
-      reviewedAt: Date.now()
-    });
-    state.accessRequests = state.accessRequests.map(r =>
-      r.id === reqId ? { ...r, status: decision } : r
-    );
+    await fbPatch(`/quizizz_mini/access_requests/${encodeURIComponent(reqId)}.json`, { status: decision, reviewedAt: Date.now() });
+    state.accessRequests = state.accessRequests.map(r => r.id === reqId ? { ...r, status: decision } : r);
     renderOwnerRequests();
-    showToast(
-      decision === 'approved' ? 'Đã chấp nhận yêu cầu quyền sửa!' : 'Đã từ chối yêu cầu quyền sửa.',
-      decision === 'approved' ? 'success' : 'info'
-    );
+    showToast(decision === 'approved' ? 'Đã cấp quyền sửa & mở đề!' : 'Đã từ chối yêu cầu.', decision === 'approved' ? 'success' : 'info');
   } catch (e) {
     showToast(`Lỗi khi cập nhật trạng thái yêu cầu (${e.message || 'lỗi mạng'}).`, 'error');
   }
@@ -834,31 +742,24 @@ async function dismissAccessRequest(reqId) {
 function renderOwnerRequests() {
   if (!state.isOwner || !dom.ownerRequestsPanel || !dom.ownerRequestsList) return;
   dom.ownerRequestsPanel.classList.remove('hidden');
-
   if (state.accessRequests.length === 0) {
-    dom.ownerRequestsList.innerHTML = `<p class="text-xs text-purple-200/65">Chưa có yêu cầu xin quyền sửa nào.</p>`;
+    dom.ownerRequestsList.innerHTML = `<p class="text-xs text-emerald-800/75">Chưa có yêu cầu xin quyền sửa nào.</p>`;
     return;
   }
-
   const frag = document.createDocumentFragment();
   state.accessRequests.forEach(req => {
     const row = document.createElement('div');
-    row.className = 'rounded-xl bg-black/30 border border-white/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
-    const statusLabel = req.status === 'approved'
-      ? '✅ Đã chấp nhận'
-      : req.status === 'rejected'
-        ? '⛔ Đã từ chối'
-        : '⏳ Đang chờ';
-
+    row.className = 'rounded-xl bg-white border border-emerald-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+    const statusLabel = req.status === 'approved' ? '✅ Đã chấp nhận' : req.status === 'rejected' ? '⛔ Đã từ chối' : '⏳ Đang chờ';
     row.innerHTML = `
       <div class="min-w-0 flex-1 space-y-0.5">
-        <div class="text-xs font-extrabold text-[#ffd000]">${escapeHtml(req.requester || 'Khách')} • ${escapeHtml(req.setName || 'Bộ đề')} • <span class="text-white">${statusLabel}</span></div>
-        <p class="text-xs text-white leading-relaxed">${escapeHtml(req.reason || '')}</p>
+        <div class="text-xs font-extrabold text-indigo-700">${escapeHtml(req.requester || 'Khách')} • ${escapeHtml(req.setName || 'Bộ đề')} • <span class="text-slate-900">${statusLabel}</span></div>
+        <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(req.reason || '')}</p>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-        <button type="button" data-act="accept" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#092110] text-[11px] font-extrabold cursor-pointer">Chấp nhận</button>
-        <button type="button" data-act="reject" class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 text-[11px] font-bold cursor-pointer">Từ chối</button>
-        <button type="button" data-act="dismiss" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold cursor-pointer">Đóng</button>
+        <button type="button" data-act="accept" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-extrabold cursor-pointer">Chấp nhận</button>
+        <button type="button" data-act="reject" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold cursor-pointer">Từ chối</button>
+        <button type="button" data-act="dismiss" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">Đóng</button>
       </div>
     `;
     row.querySelector('[data-act="accept"]').addEventListener('click', () => decideAccessRequest(req.id, 'approved'));
@@ -875,24 +776,24 @@ function syncRoleUI() {
   if (!dom.ownerRoleBadge) return;
 
   if (state.isOwner) {
-    dom.ownerRoleBadge.textContent = '👑 Chủ sở hữu (Toàn quyền sửa/xóa)';
-    dom.ownerRoleBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
+    dom.ownerRoleBadge.textContent = '👑 Quyền chỉnh sửa (Chủ sở hữu)';
+    dom.ownerRoleBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
     dom.ownerPinInput?.classList.add('hidden');
     dom.ownerUnlockBtn?.classList.add('hidden');
     dom.ownerLockBtn?.classList.remove('hidden');
     dom.guestRequestPanel?.classList.add('hidden');
     renderOwnerRequests();
   } else if (state.guestApproved) {
-    dom.ownerRoleBadge.textContent = '✅ Đã được cấp quyền sửa đề';
-    dom.ownerRoleBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
+    dom.ownerRoleBadge.textContent = '✅ Quyền chỉnh sửa (Đã duyệt)';
+    dom.ownerRoleBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
     dom.ownerPinInput?.classList.remove('hidden');
     dom.ownerUnlockBtn?.classList.remove('hidden');
     dom.ownerLockBtn?.classList.add('hidden');
     dom.guestRequestPanel?.classList.remove('hidden');
     dom.ownerRequestsPanel?.classList.add('hidden');
   } else {
-    dom.ownerRoleBadge.textContent = '👀 Chế độ Xem & Chơi (Chỉ chủ mới sửa/xóa)';
-    dom.ownerRoleBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/35';
+    dom.ownerRoleBadge.textContent = '👀 Chế độ Xem & Chơi';
+    dom.ownerRoleBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
     dom.ownerPinInput?.classList.remove('hidden');
     dom.ownerUnlockBtn?.classList.remove('hidden');
     dom.ownerLockBtn?.classList.add('hidden');
@@ -901,6 +802,7 @@ function syncRoleUI() {
   }
 
   [
+    dom.lockSetBtn,
     dom.quickNewSetBtn,
     dom.renameSetBtn,
     dom.pinSetBtn,
@@ -912,21 +814,19 @@ function syncRoleUI() {
     dom.appendImportBtn,
     dom.saveManualQuestionBtn
   ].forEach(btn => {
-    if (btn) btn.classList.toggle('opacity-50', !editable);
+    if (btn) btn.classList.toggle('opacity-55', !editable);
   });
 }
 
 function resetDeleteGuard() {
   state.pendingDeleteSetId = null;
-  if (dom.deleteCurrentSetBtn) {
-    dom.deleteCurrentSetBtn.textContent = '🗑️ Xóa bộ đề hiện tại';
-  }
+  if (dom.deleteCurrentSetBtn) dom.deleteCurrentSetBtn.textContent = '🗑️ Xóa bộ đề hiện tại';
 }
 
 function getActiveMeta() {
   let found = state.setsMeta.find(m => m.id === state.activeSetId);
   if (!found) {
-    found = state.setsMeta[0] || makeMetaEntry(`set-${Date.now()}`, 'Đề 1', 0, false);
+    found = state.setsMeta[0] || makeMetaEntry(`set-${Date.now()}`, 'Đề 1', 0, false, Date.now(), false);
     if (!state.setsMeta.length) state.setsMeta.push(found);
     state.activeSetId = found.id;
   }
@@ -946,6 +846,9 @@ function getActiveDisplayCount() {
 
 async function ensureSetQuestionsLoaded(setId, forceRefresh = false) {
   if (!setId) return [];
+  const meta = state.setsMeta.find(m => m.id === setId);
+  if (meta && !canAccessSet(meta)) return [];
+
   if (!forceRefresh && state.loadedSetIds.has(setId) && Array.isArray(state.questionsBySetId[setId])) {
     return state.questionsBySetId[setId];
   }
@@ -953,14 +856,10 @@ async function ensureSetQuestionsLoaded(setId, forceRefresh = false) {
   updateSyncBadge();
   try {
     const raw = await fbGet(SET_ENDPOINT(setId));
-    const clean = sanitizeQuestions(
-      Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : [])
-    );
+    const clean = sanitizeQuestions(Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []));
     state.questionsBySetId[setId] = clean;
     state.loadedSetIds.add(setId);
-    state.setsMeta = state.setsMeta.map(m =>
-      m.id === setId ? { ...m, questionCount: clean.length } : m
-    );
+    state.setsMeta = state.setsMeta.map(m => m.id === setId ? { ...m, questionCount: clean.length } : m);
     state.syncStatus = 'synced';
     saveLightweightPref();
     return clean;
@@ -976,25 +875,20 @@ async function ensureSetQuestionsLoaded(setId, forceRefresh = false) {
 async function refreshMetaOnly(reloadActiveSet = false) {
   try {
     const rawMeta = await fbGet(META_ENDPOINT);
-    const metaList = normalizeMetaList(
-      Array.isArray(rawMeta) ? rawMeta : (rawMeta && typeof rawMeta === 'object' ? Object.values(rawMeta) : [])
-    );
+    const metaList = normalizeMetaList(Array.isArray(rawMeta) ? rawMeta : (rawMeta && typeof rawMeta === 'object' ? Object.values(rawMeta) : []));
     if (metaList.length > 0) {
       const prevActive = state.setsMeta.find(m => m.id === state.activeSetId);
       state.setsMeta = metaList;
-      if (!state.setsMeta.some(m => m.id === state.activeSetId)) {
-        state.activeSetId = state.setsMeta[0].id;
-      }
+      if (!state.setsMeta.some(m => m.id === state.activeSetId)) state.activeSetId = state.setsMeta[0].id;
       const nextActive = state.setsMeta.find(m => m.id === state.activeSetId);
       const changed = !prevActive || !nextActive ||
         prevActive.updatedAt !== nextActive.updatedAt ||
         prevActive.questionCount !== nextActive.questionCount ||
-        prevActive.name !== nextActive.name;
+        prevActive.name !== nextActive.name ||
+        Boolean(prevActive.locked) !== Boolean(nextActive.locked);
       saveLightweightPref();
       syncAllUI();
-      if (reloadActiveSet || changed) {
-        await ensureSetQuestionsLoaded(state.activeSetId, true);
-      }
+      if (reloadActiveSet || changed) await ensureSetQuestionsLoaded(state.activeSetId, true);
     }
   } catch (e) {}
 }
@@ -1002,7 +896,6 @@ async function refreshMetaOnly(reloadActiveSet = false) {
 async function initCloudMetadataAndActiveSet() {
   state.syncStatus = 'loading';
   updateSyncBadge();
-
   const safetyTimer = setTimeout(() => {
     if (state.syncStatus === 'loading') {
       state.syncStatus = 'offline';
@@ -1012,9 +905,7 @@ async function initCloudMetadataAndActiveSet() {
 
   try {
     const rawMeta = await fbGet(META_ENDPOINT);
-    let metaList = normalizeMetaList(
-      Array.isArray(rawMeta) ? rawMeta : (rawMeta && typeof rawMeta === 'object' ? Object.values(rawMeta) : [])
-    );
+    let metaList = normalizeMetaList(Array.isArray(rawMeta) ? rawMeta : (rawMeta && typeof rawMeta === 'object' ? Object.values(rawMeta) : []));
 
     if (metaList.length === 0) {
       const legacyMulti = await fbGet(LEGACY_MULTI_ENDPOINT);
@@ -1027,7 +918,7 @@ async function initCloudMetadataAndActiveSet() {
           await fbPut(SET_ENDPOINT(setId), cleanQs);
           state.questionsBySetId[setId] = cleanQs;
           state.loadedSetIds.add(setId);
-          migrated.push(makeMetaEntry(setId, s.name || `Đề ${i + 1}`, cleanQs.length, false, s.updatedAt));
+          migrated.push(makeMetaEntry(setId, s.name || `Đề ${i + 1}`, cleanQs.length, false, s.updatedAt, false));
         }
         metaList = normalizeMetaList(migrated);
         await fbPut(META_ENDPOINT, metaList);
@@ -1036,24 +927,20 @@ async function initCloudMetadataAndActiveSet() {
 
     if (metaList.length === 0) {
       const legacySingle = await fbGet(LEGACY_SINGLE_ENDPOINT);
-      const cleanSingle = sanitizeQuestions(
-        Array.isArray(legacySingle) ? legacySingle : (legacySingle && typeof legacySingle === 'object' ? Object.values(legacySingle) : [])
-      );
+      const cleanSingle = sanitizeQuestions(Array.isArray(legacySingle) ? legacySingle : (legacySingle && typeof legacySingle === 'object' ? Object.values(legacySingle) : []));
       if (cleanSingle.length > 0) {
         const firstId = `set-${Date.now()}`;
         await fbPut(SET_ENDPOINT(firstId), cleanSingle);
         state.questionsBySetId[firstId] = cleanSingle;
         state.loadedSetIds.add(firstId);
-        metaList = [makeMetaEntry(firstId, 'Đề 1', cleanSingle.length, false)];
+        metaList = [makeMetaEntry(firstId, 'Đề 1', cleanSingle.length, false, Date.now(), false)];
         await fbPut(META_ENDPOINT, metaList);
       }
     }
 
     if (metaList.length > 0) {
       state.setsMeta = metaList;
-      if (!state.setsMeta.some(m => m.id === state.activeSetId)) {
-        state.activeSetId = state.setsMeta[0].id;
-      }
+      if (!state.setsMeta.some(m => m.id === state.activeSetId)) state.activeSetId = state.setsMeta[0].id;
     }
 
     state.syncStatus = 'synced';
@@ -1071,11 +958,32 @@ async function initCloudMetadataAndActiveSet() {
   }
 }
 
+async function toggleLockActiveSet() {
+  if (!requireEditor('mở hoặc khóa bộ đề') || state.isBusy) return;
+  setBusyState(true);
+  SoundEngine.click();
+  const activeId = state.activeSetId;
+  state.setsMeta = normalizeMetaList(
+    state.setsMeta.map(m => m.id === activeId ? { ...m, locked: !m.locked, updatedAt: Date.now() } : m)
+  );
+  saveLightweightPref();
+  syncAllUI();
+  try {
+    await fbPut(META_ENDPOINT, state.setsMeta);
+    const updated = state.setsMeta.find(m => m.id === activeId);
+    showToast(updated?.locked ? `🔒 Đã khóa đề "${updated.name}".` : `🔓 Đã mở đề "${updated?.name || 'bộ đề'}".`, 'success');
+    if (updated && !updated.locked) await ensureSetQuestionsLoaded(activeId, true);
+  } catch (e) {
+    showToast('Lỗi cập nhật trạng thái khóa lên Firebase.', 'error');
+  } finally {
+    setBusyState(false);
+  }
+}
+
 async function applyTimeToEntireActiveSet() {
   if (!requireEditor('chỉnh thời gian cho cả bộ đề') || state.isBusy) return;
   const sec = Math.max(5, Math.min(300, parseInt(dom.bulkSetTimeInput?.value, 10) || 20));
   if (dom.bulkSetTimeInput) dom.bulkSetTimeInput.value = String(sec);
-
   setBusyState(true);
   SoundEngine.click();
   const activeId = state.activeSetId;
@@ -1085,13 +993,10 @@ async function applyTimeToEntireActiveSet() {
     showToast('Bộ đề hiện tại chưa có câu hỏi nào.', 'error');
     return;
   }
-
   const updated = currentQs.map(q => ({ ...q, timeLimit: sec }));
   const ok = await writeSetQuestionsAndMeta(activeId, updated);
   setBusyState(false);
-  if (ok) {
-    showToast(`Đã đặt ${sec} giây/câu cho toàn bộ ${updated.length} câu trong "${getActiveMeta().name}"!`, 'success');
-  }
+  if (ok) showToast(`Đã đặt ${sec} giây/câu cho toàn bộ ${updated.length} câu trong "${getActiveMeta().name}"!`, 'success');
 }
 
 async function togglePinActiveSet() {
@@ -1122,22 +1027,16 @@ async function duplicateActiveSet() {
   try {
     const srcMeta = getActiveMeta();
     const srcQs = await ensureSetQuestionsLoaded(srcMeta.id, false);
-    const clonedQs = srcQs.map((q, i) => ({
-      ...q,
-      id: `q-dup-${Date.now()}-${i}`,
-      options: q.options.slice()
-    }));
+    const clonedQs = srcQs.map((q, i) => ({ ...q, id: `q-dup-${Date.now()}-${i}`, options: q.options.slice() }));
     const newId = `set-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const newName = `${srcMeta.name} (Bản sao)`;
-    const newMeta = makeMetaEntry(newId, newName, clonedQs.length, false);
-
+    const newMeta = makeMetaEntry(newId, newName, clonedQs.length, false, Date.now(), false);
     state.setsMeta = normalizeMetaList(state.setsMeta.concat(newMeta));
     state.activeSetId = newId;
     state.questionsBySetId[newId] = clonedQs;
     state.loadedSetIds.add(newId);
     saveLightweightPref();
     syncAllUI();
-
     await fbPut(SET_ENDPOINT(newId), clonedQs);
     await fbPut(META_ENDPOINT, state.setsMeta);
     showToast(`Đã nhân bản thành "${newName}" (${clonedQs.length} câu)!`, 'success');
@@ -1153,15 +1052,8 @@ async function createBlankQuizSet(customName = '') {
   setBusyState(true);
   resetDeleteGuard();
   SoundEngine.click();
-
-  const chosenName = String(customName || dom.targetSetNameInput?.value || '').trim()
-    || `Đề ${state.setsMeta.length + 1}`;
-  const newMeta = makeMetaEntry(
-    `set-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    chosenName,
-    0,
-    false
-  );
+  const chosenName = String(customName || dom.targetSetNameInput?.value || '').trim() || `Đề ${state.setsMeta.length + 1}`;
+  const newMeta = makeMetaEntry(`set-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, chosenName, 0, false, Date.now(), false);
   state.setsMeta = normalizeMetaList(state.setsMeta.concat(newMeta));
   state.activeSetId = newMeta.id;
   state.questionsBySetId[newMeta.id] = [];
@@ -1169,7 +1061,6 @@ async function createBlankQuizSet(customName = '') {
   if (dom.targetSetNameInput) dom.targetSetNameInput.value = '';
   saveLightweightPref();
   syncAllUI();
-
   try {
     await fbPut(SET_ENDPOINT(newMeta.id), []);
     await fbPut(META_ENDPOINT, state.setsMeta);
@@ -1197,7 +1088,6 @@ async function renameActiveSet() {
   dom.renameSetBox?.classList.add('hidden');
   saveLightweightPref();
   syncAllUI();
-
   try {
     await fbPut(META_ENDPOINT, state.setsMeta);
     showToast(`Đã đổi tên bộ đề thành "${nextName}".`, 'success');
@@ -1212,29 +1102,23 @@ async function deleteCurrentSet() {
   if (!requireEditor('xóa bộ đề') || state.isBusy) return;
   const activeMeta = getActiveMeta();
   const targetId = activeMeta.id;
-
   if (state.pendingDeleteSetId !== targetId) {
     SoundEngine.click();
     state.pendingDeleteSetId = targetId;
     if (dom.deleteCurrentSetBtn) dom.deleteCurrentSetBtn.textContent = '⚠️ Bấm lần nữa để xóa đề';
     showToast(`Bấm thêm 1 lần nữa để xác nhận xóa "${activeMeta.name}".`, 'info');
-    setTimeout(() => {
-      if (state.pendingDeleteSetId === targetId) resetDeleteGuard();
-    }, 4000);
+    setTimeout(() => { if (state.pendingDeleteSetId === targetId) resetDeleteGuard(); }, 4000);
     return;
   }
-
   resetDeleteGuard();
   setBusyState(true);
   const remaining = state.setsMeta.filter(m => m.id !== targetId);
-
   try {
     await fbDelete(SET_ENDPOINT(targetId));
     delete state.questionsBySetId[targetId];
     state.loadedSetIds.delete(targetId);
-
     if (remaining.length === 0) {
-      const fresh = makeMetaEntry(`set-${Date.now()}`, 'Đề 1', 0, false);
+      const fresh = makeMetaEntry(`set-${Date.now()}`, 'Đề 1', 0, false, Date.now(), false);
       state.setsMeta = [fresh];
       state.activeSetId = fresh.id;
       state.questionsBySetId[fresh.id] = [];
@@ -1246,7 +1130,6 @@ async function deleteCurrentSet() {
       state.activeSetId = remaining[0].id;
       await fbPut(META_ENDPOINT, state.setsMeta);
     }
-
     saveLightweightPref();
     syncAllUI();
     await ensureSetQuestionsLoaded(state.activeSetId, false);
@@ -1267,7 +1150,6 @@ async function writeSetQuestionsAndMeta(setId, questions) {
   );
   saveLightweightPref();
   syncAllUI();
-
   try {
     await fbPut(SET_ENDPOINT(setId), cleanQuestions);
     await fbPut(META_ENDPOINT, state.setsMeta);
@@ -1297,28 +1179,15 @@ async function deleteQuestionAt(idx) {
   if (!requireEditor('xóa câu hỏi') || state.isBusy) return;
   setBusyState(true);
   SoundEngine.click();
-
   const currentQuestions = await ensureSetQuestionsLoaded(state.activeSetId, false);
   const removed = currentQuestions[idx];
   const updated = currentQuestions.slice();
   updated.splice(idx, 1);
-
   if (removed) {
-    state.lastDeletedQuestion = {
-      setId: state.activeSetId,
-      question: removed,
-      index: idx,
-      expiresAt: Date.now() + 12000
-    };
+    state.lastDeletedQuestion = { setId: state.activeSetId, question: removed, index: idx, expiresAt: Date.now() + 12000 };
   }
-
-  if (state.editingIndex === idx) {
-    state.editingIndex = null;
-    resetManualFormFields();
-  } else if (state.editingIndex !== null && state.editingIndex > idx) {
-    state.editingIndex -= 1;
-  }
-
+  if (state.editingIndex === idx) { state.editingIndex = null; resetManualFormFields(); }
+  else if (state.editingIndex !== null && state.editingIndex > idx) state.editingIndex -= 1;
   await writeSetQuestionsAndMeta(state.activeSetId, updated);
   setBusyState(false);
   showToast(`Đã xóa Câu #${idx + 1}. Bấm "Hoàn tác xóa" nếu lỡ tay!`, 'info');
@@ -1327,17 +1196,11 @@ async function deleteQuestionAt(idx) {
 async function undoLastDeletedQuestion() {
   if (!requireEditor('hoàn tác câu hỏi') || state.isBusy) return;
   const snap = state.lastDeletedQuestion;
-  if (!snap || Date.now() > snap.expiresAt) {
-    state.lastDeletedQuestion = null;
-    syncAllUI();
-    return;
-  }
-
+  if (!snap || Date.now() > snap.expiresAt) { state.lastDeletedQuestion = null; syncAllUI(); return; }
   setBusyState(true);
   SoundEngine.click();
   const list = (await ensureSetQuestionsLoaded(snap.setId, false)).slice();
-  const insertPos = Math.max(0, Math.min(list.length, snap.index));
-  list.splice(insertPos, 0, snap.question);
+  list.splice(Math.max(0, Math.min(list.length, snap.index)), 0, snap.question);
   state.lastDeletedQuestion = null;
   await writeSetQuestionsAndMeta(snap.setId, list);
   setBusyState(false);
@@ -1347,33 +1210,22 @@ async function undoLastDeletedQuestion() {
 function setBusyState(busy) {
   state.isBusy = busy;
   [
-    dom.quickNewSetBtn,
-    dom.renameSetBtn,
-    dom.pinSetBtn,
-    dom.duplicateSetBtn,
-    dom.deleteCurrentSetBtn,
-    dom.applyTimeToAllBtn,
-    dom.drawerClearCurrentSetBtn,
-    dom.saveAsNewSetBtn,
-    dom.appendImportBtn,
-    dom.saveManualQuestionBtn,
-    dom.refreshCloudBtn,
-    dom.sendAccessRequestBtn
-  ].forEach(el => {
-    if (el) el.disabled = busy;
-  });
+    dom.lockSetBtn, dom.quickNewSetBtn, dom.renameSetBtn, dom.pinSetBtn, dom.duplicateSetBtn,
+    dom.deleteCurrentSetBtn, dom.applyTimeToAllBtn, dom.drawerClearCurrentSetBtn,
+    dom.saveAsNewSetBtn, dom.appendImportBtn, dom.saveManualQuestionBtn, dom.refreshCloudBtn, dom.sendAccessRequestBtn
+  ].forEach(el => { if (el) el.disabled = busy; });
 }
 
 function updateSyncBadge() {
   if (!dom.cloudSyncBadge) return;
   if (state.syncStatus === 'loading') {
-    dom.cloudSyncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-200';
+    dom.cloudSyncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-800';
     dom.cloudSyncBadge.textContent = '⏳ Đang tải bộ đề...';
   } else if (state.syncStatus === 'synced') {
-    dom.cloudSyncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs font-bold text-emerald-200';
+    dom.cloudSyncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-800';
     dom.cloudSyncBadge.textContent = '☁️ Đã đồng bộ Firebase';
   } else {
-    dom.cloudSyncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/35 text-xs font-bold text-rose-200';
+    dom.cloudSyncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-800';
     dom.cloudSyncBadge.textContent = '📴 Đang dùng bản lưu cục bộ';
   }
 }
@@ -1382,13 +1234,18 @@ function renderSetSelector() {
   const activeMeta = getActiveMeta();
   if (dom.totalSetsCount) dom.totalSetsCount.textContent = state.setsMeta.length;
   if (dom.activeSetTitleDisplay) dom.activeSetTitleDisplay.textContent = activeMeta.name;
+  dom.activeSetLockBadge?.classList.toggle('hidden', !activeMeta.locked);
+  if (dom.lockSetBtn) {
+    dom.lockSetBtn.textContent = activeMeta.locked ? '🔒 Đang khóa đề' : '🔓 Đang mở đề';
+    dom.lockSetBtn.className = activeMeta.locked
+      ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-800 cursor-pointer'
+      : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 cursor-pointer';
+  }
   if (dom.pinSetBtn) dom.pinSetBtn.textContent = activeMeta.pinned ? '📌 Đã ghim' : '📌 Ghim đề';
   if (!dom.quizSetSelect) return;
 
   const kw = state.setFilterText.trim().toLowerCase();
-  const filtered = kw
-    ? state.setsMeta.filter(m => m.name.toLowerCase().includes(kw) || m.id === activeMeta.id)
-    : state.setsMeta;
+  const filtered = kw ? state.setsMeta.filter(m => m.name.toLowerCase().includes(kw) || m.id === activeMeta.id) : state.setsMeta;
   const listToShow = filtered.length > 0 ? filtered : [activeMeta];
 
   const frag = document.createDocumentFragment();
@@ -1396,7 +1253,7 @@ function renderSetSelector() {
     const opt = document.createElement('option');
     opt.value = m.id;
     const count = m.id === activeMeta.id ? getActiveDisplayCount() : (m.questionCount || 0);
-    opt.textContent = `${m.pinned ? '📌 ' : ''}${m.name} (${count} câu)`;
+    opt.textContent = `${m.locked ? '🔒 ' : ''}${m.pinned ? '📌 ' : ''}${m.name} (${count} câu)`;
     if (m.id === activeMeta.id) opt.selected = true;
     frag.appendChild(opt);
   });
@@ -1406,22 +1263,26 @@ function renderSetSelector() {
 
 function syncAllUI() {
   const activeMeta = getActiveMeta();
-  const count = getActiveDisplayCount();
-  const hasQuestions = count > 0;
+  const allowed = canAccessSet(activeMeta);
+  const count = allowed ? getActiveDisplayCount() : 0;
+  const hasQuestions = allowed && count > 0;
 
   updateAiKeyBadge();
   renderSetSelector();
   if (dom.headerCountPill) dom.headerCountPill.textContent = count;
 
   if (dom.lobbyStatusDot && dom.lobbyStatusBadge) {
-    if (state.syncStatus === 'loading' && !state.loadedSetIds.has(activeMeta.id)) {
-      dom.lobbyStatusDot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+    if (!allowed) {
+      dom.lobbyStatusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+      dom.lobbyStatusBadge.textContent = `${activeMeta.name} • Đang khóa`;
+    } else if (state.syncStatus === 'loading' && !state.loadedSetIds.has(activeMeta.id)) {
+      dom.lobbyStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
       dom.lobbyStatusBadge.textContent = `Đang tải ${activeMeta.name}...`;
     } else if (hasQuestions) {
-      dom.lobbyStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      dom.lobbyStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
       dom.lobbyStatusBadge.textContent = `${activeMeta.name} • ${count} câu hỏi`;
     } else {
-      dom.lobbyStatusDot.className = 'w-2 h-2 rounded-full bg-purple-300';
+      dom.lobbyStatusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
       dom.lobbyStatusBadge.textContent = `${activeMeta.name} • 0 câu hỏi`;
     }
   }
@@ -1429,20 +1290,14 @@ function syncAllUI() {
   updateSyncBadge();
   syncRoleUI();
 
-  const canUndo = Boolean(
-    state.lastDeletedQuestion &&
-    state.lastDeletedQuestion.setId === activeMeta.id &&
-    Date.now() <= state.lastDeletedQuestion.expiresAt
-  );
+  const canUndo = Boolean(state.lastDeletedQuestion && state.lastDeletedQuestion.setId === activeMeta.id && Date.now() <= state.lastDeletedQuestion.expiresAt);
   dom.undoDeleteBtn?.classList.toggle('hidden', !canUndo);
 
   if (dom.startGameBtn) {
     dom.startGameBtn.disabled = !hasQuestions || (state.syncStatus === 'loading' && !state.loadedSetIds.has(activeMeta.id));
   }
   if (dom.startGameBtnLabel) {
-    dom.startGameBtnLabel.textContent = hasQuestions
-      ? `Bắt đầu chơi (${count} câu)`
-      : 'Bắt đầu chơi (0 câu)';
+    dom.startGameBtnLabel.textContent = !allowed ? 'Đề đang khóa' : (hasQuestions ? `Bắt đầu chơi (${count} câu)` : 'Bắt đầu chơi (0 câu)');
   }
 
   if (dom.bulkLoadedCount) dom.bulkLoadedCount.textContent = count;
@@ -1457,14 +1312,28 @@ function syncAllUI() {
 function renderLobby() {
   if (!dom.lobbyQuestionsContainer || !dom.lobbyListSummary) return;
   const activeMeta = getActiveMeta();
-  const isLoadingSet = state.syncStatus === 'loading' && !state.loadedSetIds.has(activeMeta.id);
 
+  if (!canAccessSet(activeMeta)) {
+    dom.lobbyListSummary.textContent = 'Đang khóa';
+    dom.lobbyQuestionsContainer.innerHTML = `
+      <div class="rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/70 py-10 px-4 text-center space-y-2">
+        <div class="text-3xl">🔒</div>
+        <p class="text-sm sm:text-base font-extrabold text-rose-900">"${escapeHtml(activeMeta.name)}" đang bị khóa</p>
+        <p class="text-xs sm:text-sm text-rose-700 max-w-md mx-auto">
+          Nhập mã PIN quyền sửa hoặc gửi yêu cầu quyền sửa để mở khóa bộ đề này.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const isLoadingSet = state.syncStatus === 'loading' && !state.loadedSetIds.has(activeMeta.id);
   if (isLoadingSet) {
     dom.lobbyListSummary.textContent = 'Đang tải...';
     dom.lobbyQuestionsContainer.innerHTML = `
-      <div class="rounded-2xl border border-white/10 bg-black/20 py-9 px-4 text-center space-y-2">
+      <div class="rounded-2xl border border-slate-200 bg-white py-9 px-4 text-center space-y-2">
         <div class="text-2xl animate-pulse">⏳</div>
-        <p class="text-sm font-bold text-purple-200/80">Đang tải câu hỏi của "${escapeHtml(activeMeta.name)}"...</p>
+        <p class="text-sm font-bold text-slate-600">Đang tải câu hỏi của "${escapeHtml(activeMeta.name)}"...</p>
       </div>
     `;
     return;
@@ -1476,18 +1345,14 @@ function renderLobby() {
     .map((q, idx) => ({ q, idx }))
     .filter(({ q }) => !kw || q.question.toLowerCase().includes(kw) || q.options.some(o => o.toLowerCase().includes(kw)));
 
-  dom.lobbyListSummary.textContent = kw
-    ? `${filteredIndices.length}/${allQuestions.length} câu khớp`
-    : `${allQuestions.length} câu hỏi`;
+  dom.lobbyListSummary.textContent = kw ? `${filteredIndices.length}/${allQuestions.length} câu khớp` : `${allQuestions.length} câu hỏi`;
 
   if (allQuestions.length === 0) {
     dom.lobbyQuestionsContainer.innerHTML = `
-      <div class="rounded-2xl border-2 border-dashed border-white/15 bg-black/20 py-10 px-4 text-center space-y-2">
+      <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white/80 py-10 px-4 text-center space-y-2">
         <div class="text-3xl">📭</div>
-        <p class="text-sm sm:text-base font-extrabold text-white">"${escapeHtml(activeMeta.name)}" chưa có câu hỏi nào</p>
-        <p class="text-xs sm:text-sm text-purple-200/70 max-w-md mx-auto">
-          Mở chế độ Chủ sở hữu để dán mã hoặc tạo câu hỏi mới cho bộ đề này.
-        </p>
+        <p class="text-sm sm:text-base font-extrabold text-slate-900">"${escapeHtml(activeMeta.name)}" chưa có câu hỏi nào</p>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">Mở quyền chỉnh sửa để dán mã hoặc tạo câu hỏi mới cho bộ đề này.</p>
       </div>
     `;
     return;
@@ -1495,7 +1360,7 @@ function renderLobby() {
 
   if (filteredIndices.length === 0) {
     dom.lobbyQuestionsContainer.innerHTML = `
-      <div class="rounded-2xl border border-white/10 bg-black/20 py-7 px-4 text-center text-xs sm:text-sm text-purple-200/75">
+      <div class="rounded-2xl border border-slate-200 bg-white py-7 px-4 text-center text-xs sm:text-sm text-slate-500">
         Không tìm thấy câu hỏi nào khớp với "${escapeHtml(state.questionFilterText)}".
       </div>
     `;
@@ -1510,32 +1375,29 @@ function renderLobby() {
   filteredIndices.forEach(({ q, idx }) => {
     const correctLetter = letters[q.correctIndex] || 'A';
     const row = document.createElement('div');
-    row.className = 'rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 p-3.5 flex items-center justify-between gap-3 transition';
+    row.className = 'rounded-2xl bg-white hover:bg-sky-50/70 border border-slate-200 p-3.5 flex items-center justify-between gap-3 transition';
     row.innerHTML = `
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider">
-          <span class="text-[#ff7ab5]">Câu ${idx + 1}</span>
-          <span class="text-purple-300/60">•</span>
-          <span class="text-[#ffd000]">${q.timeLimit || 20}s</span>
-          <span class="text-purple-300/60">•</span>
-          <span class="text-emerald-300">Đáp án ${correctLetter}</span>
+          <span class="text-rose-600">Câu ${idx + 1}</span>
+          <span class="text-slate-300">•</span>
+          <span class="text-amber-600">${q.timeLimit || 20}s</span>
+          <span class="text-slate-300">•</span>
+          <span class="text-emerald-700">Đáp án ${correctLetter}</span>
         </div>
-        <p class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">${escapeHtml(q.question)}</p>
+        <p class="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">${escapeHtml(q.question)}</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#ffd000] hover:text-[#1e0929] text-xs font-bold transition cursor-pointer">Sửa</button>
-        <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/35 text-rose-200 text-xs font-bold transition cursor-pointer">Xóa</button>
+        <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-400 hover:text-slate-900 text-xs font-bold text-slate-700 transition cursor-pointer">Sửa</button>
+        <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer">Xóa</button>
       </div>
     `;
-
     row.querySelector('[data-action="edit"]').addEventListener('click', () => {
       if (!requireEditor('sửa câu hỏi')) return;
       SoundEngine.click();
       openDrawer('form', idx);
     });
-    row.querySelector('[data-action="delete"]').addEventListener('click', () => {
-      deleteQuestionAt(idx);
-    });
+    row.querySelector('[data-action="delete"]').addEventListener('click', () => deleteQuestionAt(idx));
     frag.appendChild(row);
   });
 
@@ -1563,39 +1425,30 @@ function switchView(target) {
 
 function getEffectiveQuestionTime(questionTime) {
   const override = dom.playTimeOverrideSelect?.value || 'default';
-  if (override === 'default') {
-    return { noLimit: false, seconds: questionTime || 20 };
-  }
+  if (override === 'default') return { noLimit: false, seconds: questionTime || 20 };
   const num = parseInt(override, 10);
-  if (num === 0) {
-    return { noLimit: true, seconds: 0 };
-  }
+  if (num === 0) return { noLimit: true, seconds: 0 };
   return { noLimit: false, seconds: Math.max(5, num) };
 }
 
 async function startGame(customQuestions = null) {
-  const sourceQuestions = Array.isArray(customQuestions)
-    ? customQuestions
-    : await ensureSetQuestionsLoaded(state.activeSetId, false);
-
+  const activeMeta = getActiveMeta();
+  if (!customQuestions && !canAccessSet(activeMeta)) {
+    showToast(`Bộ đề "${activeMeta.name}" đang bị khóa.`, 'error');
+    return;
+  }
+  const sourceQuestions = Array.isArray(customQuestions) ? customQuestions : await ensureSetQuestionsLoaded(state.activeSetId, false);
   if (sourceQuestions.length === 0) {
     showToast('Không có câu hỏi để bắt đầu lượt chơi.', 'error');
     return;
   }
-
   const shuffleQ = Boolean(dom.shuffleQuestionsCheckbox?.checked);
   const shuffleOpt = Boolean(dom.shuffleOptionsCheckbox?.checked);
   const orderedQuestions = shuffleQ ? shuffleArray(sourceQuestions) : sourceQuestions.slice();
 
   state.deck = orderedQuestions.map(q => {
-    const pairs = q.options.map((text, origIdx) => ({
-      text,
-      isCorrect: origIdx === q.correctIndex
-    }));
-    return {
-      ...q,
-      shuffledOptions: shuffleOpt ? shuffleArray(pairs) : pairs
-    };
+    const pairs = q.options.map((text, origIdx) => ({ text, isCorrect: origIdx === q.correctIndex }));
+    return { ...q, shuffledOptions: shuffleOpt ? shuffleArray(pairs) : pairs };
   });
 
   state.currentIndex = 0;
@@ -1612,47 +1465,32 @@ async function startGame(customQuestions = null) {
 }
 
 function practiceWrongQuestionsOnly() {
-  const wrongItems = state.history
-    .filter(h => !h.isCorrect)
-    .map((h, i) => {
-      const origCorrect = h.shuffledOptions.findIndex(o => o.isCorrect);
-      return {
-        id: `retry-${i}-${Date.now()}`,
-        question: h.question,
-        options: h.shuffledOptions.map(o => o.text),
-        correctIndex: origCorrect >= 0 ? origCorrect : 0,
-        timeLimit: 20,
-        explanation: h.explanation || ''
-      };
-    });
-
-  if (wrongItems.length === 0) {
-    showToast('Bạn đã làm đúng hết tất cả câu hỏi rồi!', 'success');
-    return;
-  }
+  const wrongItems = state.history.filter(h => !h.isCorrect).map((h, i) => {
+    const origCorrect = h.shuffledOptions.findIndex(o => o.isCorrect);
+    return {
+      id: `retry-${i}-${Date.now()}`,
+      question: h.question,
+      options: h.shuffledOptions.map(o => o.text),
+      correctIndex: origCorrect >= 0 ? origCorrect : 0,
+      timeLimit: 20,
+      explanation: h.explanation || ''
+    };
+  });
+  if (wrongItems.length === 0) { showToast('Bạn đã làm đúng hết tất cả câu hỏi rồi!', 'success'); return; }
   SoundEngine.click();
   startGame(wrongItems);
 }
 
 function clearTimer() {
-  if (state.timerInterval) {
-    clearInterval(state.timerInterval);
-    state.timerInterval = null;
-  }
+  if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
 }
 
 function renderCurrentQuestion() {
   clearTimer();
   state.answeredCurrent = false;
   dom.feedbackBanner?.classList.add('hidden');
-  if (dom.aiFeedbackBox) {
-    dom.aiFeedbackBox.classList.add('hidden');
-    dom.aiFeedbackBox.innerHTML = '';
-  }
-  if (dom.askAiCurrentBtn) {
-    dom.askAiCurrentBtn.disabled = false;
-    dom.askAiCurrentBtn.textContent = '✨ Giải thích bằng AI';
-  }
+  if (dom.aiFeedbackBox) { dom.aiFeedbackBox.classList.add('hidden'); dom.aiFeedbackBox.innerHTML = ''; }
+  if (dom.askAiCurrentBtn) { dom.askAiCurrentBtn.disabled = false; dom.askAiCurrentBtn.textContent = '✨ Giải thích bằng AI'; }
 
   const qItem = state.deck[state.currentIndex];
   const total = state.deck.length;
@@ -1662,9 +1500,7 @@ function renderCurrentQuestion() {
   if (dom.streakCount) dom.streakCount.textContent = state.streak;
   if (dom.liveScore) dom.liveScore.textContent = state.score.toLocaleString('vi-VN');
   if (dom.questionPrompt) dom.questionPrompt.textContent = qItem.question;
-  if (dom.nextQuestionBtn) {
-    dom.nextQuestionBtn.textContent = state.currentIndex === total - 1 ? 'Xem tổng kết 🏆' : 'Câu tiếp theo →';
-  }
+  if (dom.nextQuestionBtn) dom.nextQuestionBtn.textContent = state.currentIndex === total - 1 ? 'Xem tổng kết 🏆' : 'Câu tiếp theo →';
 
   const gridFrag = document.createDocumentFragment();
   qItem.shuffledOptions.forEach((optObj, idx) => {
@@ -1672,22 +1508,19 @@ function renderCurrentQuestion() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.optionIdx = String(idx);
-    btn.className = `qz-answer-card ${meta.cls} rounded-2xl p-4 sm:p-5 text-left text-white min-h-[104px] sm:min-h-[124px] flex items-center gap-3.5 sm:gap-4 cursor-pointer select-none focus:outline-none focus:ring-4 focus:ring-white/70`;
+    btn.className = `qz-answer-card ${meta.cls} rounded-2xl p-4 sm:p-5 text-left text-white min-h-[104px] sm:min-h-[124px] flex items-center gap-3.5 sm:gap-4 cursor-pointer select-none focus:outline-none focus:ring-4 focus:ring-white/80`;
     btn.innerHTML = `
       <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-black/20 flex flex-col items-center justify-center shrink-0 font-black">
         <span class="text-base sm:text-lg leading-none">${meta.shape}</span>
         <span class="text-[10px] tracking-wider opacity-90 mt-0.5">${meta.letter}</span>
       </div>
       <div class="flex-1 text-sm sm:text-base md:text-[17px] font-extrabold leading-snug">${escapeHtml(optObj.text)}</div>
-      <span class="hidden sm:inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-black/20 opacity-85 shrink-0">${meta.key}</span>
+      <span class="hidden sm:inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-black/20 opacity-90 shrink-0">${meta.key}</span>
     `;
     btn.addEventListener('click', () => handleSelectOption(idx));
     gridFrag.appendChild(btn);
   });
-  if (dom.answersGrid) {
-    dom.answersGrid.innerHTML = '';
-    dom.answersGrid.appendChild(gridFrag);
-  }
+  if (dom.answersGrid) { dom.answersGrid.innerHTML = ''; dom.answersGrid.appendChild(gridFrag); }
 
   const timeCfg = getEffectiveQuestionTime(qItem.timeLimit || 20);
   state.noTimeLimit = timeCfg.noLimit;
@@ -1696,22 +1529,13 @@ function renderCurrentQuestion() {
   updateTimerDisplay();
 
   if (state.noTimeLimit) return;
-
   state.timerInterval = setInterval(() => {
-    if (state.answeredCurrent) {
-      clearTimer();
-      return;
-    }
+    if (state.answeredCurrent) { clearTimer(); return; }
     state.timeLeft = Math.max(0, Number((state.timeLeft - 0.1).toFixed(1)));
     updateTimerDisplay();
     const whole = Math.ceil(state.timeLeft);
-    if (Math.abs(state.timeLeft - whole) < 0.06 && whole > 0 && whole <= 5) {
-      SoundEngine.tick(true);
-    }
-    if (state.timeLeft <= 0) {
-      clearTimer();
-      handleTimeout();
-    }
+    if (Math.abs(state.timeLeft - whole) < 0.06 && whole > 0 && whole <= 5) SoundEngine.tick(true);
+    if (state.timeLeft <= 0) { clearTimer(); handleTimeout(); }
   }, 100);
 }
 
@@ -1734,10 +1558,9 @@ function updateTimerDisplay() {
 
 function lockCards(selectedIdx, correctIdx) {
   if (!dom.answersGrid) return;
-  const btns = dom.answersGrid.querySelectorAll('button[data-option-idx]');
-  btns.forEach((btn, idx) => {
+  dom.answersGrid.querySelectorAll('button[data-option-idx]').forEach((btn, idx) => {
     btn.disabled = true;
-    if (idx === correctIdx) btn.classList.add('ring-4', 'ring-white', 'scale-[1.02]');
+    if (idx === correctIdx) btn.classList.add('ring-4', 'ring-slate-900', 'scale-[1.02]');
     else if (idx === selectedIdx && idx !== correctIdx) btn.classList.add('opacity-90', 'animate-shake');
     else btn.classList.add('opacity-40', 'saturate-50');
   });
@@ -1745,19 +1568,14 @@ function lockCards(selectedIdx, correctIdx) {
 
 function computePoints(isCorrect, timeLeft, timeLimit, streak, noLimit = false) {
   if (!isCorrect) return 0;
-  const base = 1000;
-  const speedBonus = noLimit
-    ? 250
-    : Math.round(500 * Math.max(0, Math.min(1, timeLeft / Math.max(1, timeLimit))));
-  const streakBonus = Math.min(streak, 10) * 100;
-  return base + speedBonus + streakBonus;
+  const speedBonus = noLimit ? 250 : Math.round(500 * Math.max(0, Math.min(1, timeLeft / Math.max(1, timeLimit))));
+  return 1000 + speedBonus + Math.min(streak, 10) * 100;
 }
 
 function handleSelectOption(choiceIdx) {
   if (state.answeredCurrent) return;
   state.answeredCurrent = true;
   clearTimer();
-
   const qItem = state.deck[state.currentIndex];
   const correctIdx = qItem.shuffledOptions.findIndex(o => o.isCorrect);
   const isCorrect = choiceIdx === correctIdx;
@@ -1774,26 +1592,14 @@ function handleSelectOption(choiceIdx) {
   } else {
     state.streak = 0;
     SoundEngine.wrong();
-    showFeedback({
-      isCorrect: false,
-      timedOut: false,
-      pointsEarned: 0,
-      explanation: qItem.explanation,
-      correctText: qItem.shuffledOptions[correctIdx]?.text || ''
-    });
+    showFeedback({ isCorrect: false, timedOut: false, pointsEarned: 0, explanation: qItem.explanation, correctText: qItem.shuffledOptions[correctIdx]?.text || '' });
   }
 
   if (dom.streakCount) dom.streakCount.textContent = state.streak;
   if (dom.liveScore) dom.liveScore.textContent = state.score.toLocaleString('vi-VN');
   state.history.push({
-    question: qItem.question,
-    shuffledOptions: qItem.shuffledOptions,
-    userChoiceIndex: choiceIdx,
-    correctIndex: correctIdx,
-    isCorrect,
-    pointsEarned,
-    timedOut: false,
-    explanation: qItem.explanation
+    question: qItem.question, shuffledOptions: qItem.shuffledOptions, userChoiceIndex: choiceIdx,
+    correctIndex: correctIdx, isCorrect, pointsEarned, timedOut: false, explanation: qItem.explanation
   });
 }
 
@@ -1806,22 +1612,10 @@ function handleTimeout() {
   if (dom.streakCount) dom.streakCount.textContent = 0;
   SoundEngine.timeout();
   lockCards(-1, correctIdx);
-  showFeedback({
-    isCorrect: false,
-    timedOut: true,
-    pointsEarned: 0,
-    explanation: qItem.explanation,
-    correctText: qItem.shuffledOptions[correctIdx]?.text || ''
-  });
+  showFeedback({ isCorrect: false, timedOut: true, pointsEarned: 0, explanation: qItem.explanation, correctText: qItem.shuffledOptions[correctIdx]?.text || '' });
   state.history.push({
-    question: qItem.question,
-    shuffledOptions: qItem.shuffledOptions,
-    userChoiceIndex: -1,
-    correctIndex: correctIdx,
-    isCorrect: false,
-    pointsEarned: 0,
-    timedOut: true,
-    explanation: qItem.explanation
+    question: qItem.question, shuffledOptions: qItem.shuffledOptions, userChoiceIndex: -1,
+    correctIndex: correctIdx, isCorrect: false, pointsEarned: 0, timedOut: true, explanation: qItem.explanation
   });
 }
 
@@ -1829,22 +1623,21 @@ function showFeedback({ isCorrect, timedOut, pointsEarned, explanation, correctT
   if (!dom.feedbackBanner || !dom.feedbackTitle || !dom.feedbackPointsPill || !dom.feedbackExplanation) return;
   dom.feedbackBanner.classList.remove('hidden');
   if (isCorrect) {
-    dom.feedbackTitle.className = 'text-lg sm:text-xl font-black text-emerald-300';
+    dom.feedbackTitle.className = 'text-lg sm:text-xl font-black text-emerald-700';
     dom.feedbackTitle.textContent = state.streak >= 2 ? `🎉 Chính xác! Streak ${state.streak}!` : '🎉 Chính xác!';
-    dom.feedbackPointsPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40';
+    dom.feedbackPointsPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
     dom.feedbackPointsPill.textContent = `+${pointsEarned.toLocaleString('vi-VN')} điểm`;
   } else if (timedOut) {
-    dom.feedbackTitle.className = 'text-lg sm:text-xl font-black text-[#ffd000]';
+    dom.feedbackTitle.className = 'text-lg sm:text-xl font-black text-amber-700';
     dom.feedbackTitle.textContent = '⏰ Hết giờ!';
-    dom.feedbackPointsPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-white/10 text-purple-200';
+    dom.feedbackPointsPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700';
     dom.feedbackPointsPill.textContent = '+0 điểm';
   } else {
-    dom.feedbackTitle.className = 'text-lg sm:text-xl font-black text-rose-400';
+    dom.feedbackTitle.className = 'text-lg sm:text-xl font-black text-rose-700';
     dom.feedbackTitle.textContent = '💥 Chưa chính xác!';
-    dom.feedbackPointsPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-200 border border-rose-400/30';
+    dom.feedbackPointsPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-300';
     dom.feedbackPointsPill.textContent = '+0 điểm';
   }
-
   const parts = [];
   if (!isCorrect && correctText) parts.push(`Đáp án đúng: "${correctText}".`);
   if (explanation) parts.push(explanation);
@@ -1855,7 +1648,6 @@ async function handleAskAiForCurrentQuestion() {
   if (!state.answeredCurrent) return;
   const currentRecord = state.history[state.history.length - 1];
   if (!currentRecord || !dom.aiFeedbackBox) return;
-
   const sharedKey = getSharedAiCacheKey(currentRecord);
   if (state.aiPendingKeys.has(sharedKey)) return;
 
@@ -1864,50 +1656,36 @@ async function handleAskAiForCurrentQuestion() {
     dom.aiFeedbackBox.innerHTML = renderAiResultHtml(state.aiCacheBySharedKey[sharedKey]);
     return;
   }
-
   state.aiPendingKeys.add(sharedKey);
-  if (dom.askAiCurrentBtn) {
-    dom.askAiCurrentBtn.disabled = true;
-    dom.askAiCurrentBtn.textContent = '⏳ Đang hỏi AI...';
-  }
-  dom.aiFeedbackBox.innerHTML = `<p class="text-purple-200/80 animate-pulse">Đang phân tích câu hỏi và các phương án...</p>`;
-
+  if (dom.askAiCurrentBtn) { dom.askAiCurrentBtn.disabled = true; dom.askAiCurrentBtn.textContent = '⏳ Đang hỏi AI...'; }
+  dom.aiFeedbackBox.innerHTML = `<p class="text-slate-300 animate-pulse">Đang phân tích câu hỏi và các phương án...</p>`;
   try {
-    const prompt = buildQuestionContextPrompt(currentRecord, getActiveMeta().name);
-    const result = await requestGeminiExplanation(prompt);
+    const result = await requestGeminiExplanation(buildQuestionContextPrompt(currentRecord, getActiveMeta().name));
     state.aiCacheBySharedKey[sharedKey] = result;
     dom.aiFeedbackBox.innerHTML = renderAiResultHtml(result);
   } catch (err) {
     if (err?.message === 'NO_API_KEY') {
-      dom.aiFeedbackBox.innerHTML = `<p class="text-amber-200 font-bold">Chưa có Gemini API Key trên trình duyệt này. Đang mở khung cấu hình key...</p>`;
+      dom.aiFeedbackBox.innerHTML = `<p class="text-amber-300 font-bold">Chưa có Gemini API Key. Đang mở khung cấu hình...</p>`;
       openAiKeyModal();
     } else {
       dom.aiFeedbackBox.innerHTML = `<p class="text-rose-300 font-bold">${escapeHtml(err?.message || 'Không thể lấy giải thích từ AI.')}</p>`;
     }
   } finally {
     state.aiPendingKeys.delete(sharedKey);
-    if (dom.askAiCurrentBtn) {
-      dom.askAiCurrentBtn.disabled = false;
-      dom.askAiCurrentBtn.textContent = '✨ Giải thích bằng AI';
-    }
+    if (dom.askAiCurrentBtn) { dom.askAiCurrentBtn.disabled = false; dom.askAiCurrentBtn.textContent = '✨ Giải thích bằng AI'; }
   }
 }
 
 function nextQuestion() {
   SoundEngine.click();
-  if (state.currentIndex + 1 < state.deck.length) {
-    state.currentIndex += 1;
-    renderCurrentQuestion();
-  } else {
-    renderSummary();
-  }
+  if (state.currentIndex + 1 < state.deck.length) { state.currentIndex += 1; renderCurrentQuestion(); }
+  else renderSummary();
 }
 
 function renderSummary() {
   clearTimer();
   switchView('summary');
   SoundEngine.victory();
-
   const total = state.history.length;
   const rightCount = state.history.filter(h => h.isCorrect).length;
   const wrongCount = total - rightCount;
@@ -1922,23 +1700,16 @@ function renderSummary() {
     dom.practiceMistakesBtn.classList.toggle('hidden', wrongCount === 0);
     dom.practiceMistakesBtn.textContent = `🎯 Ôn lại ${wrongCount} câu sai`;
   }
-
   if (dom.summaryTrophy) dom.summaryTrophy.textContent = accuracy >= 80 ? '🏆' : accuracy >= 50 ? '🥈' : '🎯';
   if (dom.summaryHeadline) dom.summaryHeadline.textContent = accuracy >= 80 ? 'Xuất Sắc! Phá Đảo Bộ Đề!' : 'Hoàn Thành Lượt Chơi!';
-  if (dom.summarySubtext) {
-    dom.summarySubtext.textContent = wrongCount > 0
-      ? `Bạn có thể bấm "Ôn lại ${wrongCount} câu sai" để luyện tập thêm các câu chưa đúng.`
-      : 'Tuyệt đối chính xác toàn bộ câu hỏi trong lượt chơi này!';
-  }
+  if (dom.summarySubtext) dom.summarySubtext.textContent = wrongCount > 0 ? `Bạn có thể bấm "Ôn lại ${wrongCount} câu sai" để luyện tập thêm.` : 'Tuyệt đối chính xác toàn bộ câu hỏi!';
 
   if (!dom.reviewList) return;
   const reviewFrag = document.createDocumentFragment();
   state.history.forEach((item, idx) => {
     const card = document.createElement('div');
-    const boxStyle = item.isCorrect ? 'border-emerald-400/35 bg-emerald-950/25' : 'border-rose-400/35 bg-rose-950/25';
-    const userChoiceText = item.userChoiceIndex >= 0 && item.shuffledOptions[item.userChoiceIndex]
-      ? item.shuffledOptions[item.userChoiceIndex].text
-      : 'Không chọn (Hết thời gian)';
+    const boxStyle = item.isCorrect ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/70';
+    const userChoiceText = item.userChoiceIndex >= 0 && item.shuffledOptions[item.userChoiceIndex] ? item.shuffledOptions[item.userChoiceIndex].text : 'Không chọn (Hết thời gian)';
     const rightChoiceText = item.shuffledOptions[item.correctIndex]?.text || '';
     const sharedKey = getSharedAiCacheKey(item);
     const cachedAi = state.aiCacheBySharedKey[sharedKey];
@@ -1946,60 +1717,42 @@ function renderSummary() {
     card.className = `rounded-2xl border ${boxStyle} p-4 sm:p-5 space-y-2.5`;
     card.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-purple-200/80">Câu ${idx + 1}</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Câu ${idx + 1}</span>
         <div class="flex items-center gap-2">
-          <button type="button" data-ai-review="1" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-[#ffd000]/40 text-[#ffd000] text-[11px] font-extrabold disabled:opacity-50 cursor-pointer">${cachedAi ? '✨ Xem lại AI' : '✨ Hỏi AI'}</button>
-          <span class="text-xs font-extrabold">${item.isCorrect ? '✓ Đúng' : '✕ Chưa đúng'}</span>
+          <button type="button" data-ai-review="1" class="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold disabled:opacity-50 cursor-pointer">${cachedAi ? '✨ Xem lại AI' : '✨ Hỏi AI'}</button>
+          <span class="text-xs font-extrabold ${item.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${item.isCorrect ? '✓ Đúng' : '✕ Chưa đúng'}</span>
         </div>
       </div>
-      <p class="font-bold text-sm sm:text-base text-white">${escapeHtml(item.question)}</p>
+      <p class="font-bold text-sm sm:text-base text-slate-900">${escapeHtml(item.question)}</p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs sm:text-sm">
-        <div class="rounded-xl p-2.5 bg-black/25">
-          <span class="font-bold block text-[11px] uppercase opacity-75">Bạn đã chọn</span>
-          ${escapeHtml(userChoiceText)}
-        </div>
-        <div class="rounded-xl p-2.5 bg-emerald-500/15 border border-emerald-400/30 text-emerald-100">
-          <span class="font-bold block text-[11px] uppercase opacity-75">Đáp án đúng</span>
-          ${escapeHtml(rightChoiceText)}
-        </div>
+        <div class="rounded-xl p-2.5 bg-white border border-slate-200 text-slate-800"><span class="font-bold block text-[11px] uppercase text-slate-500">Bạn đã chọn</span>${escapeHtml(userChoiceText)}</div>
+        <div class="rounded-xl p-2.5 bg-emerald-100/80 border border-emerald-300 text-emerald-950"><span class="font-bold block text-[11px] uppercase text-emerald-800">Đáp án đúng</span>${escapeHtml(rightChoiceText)}</div>
       </div>
-      ${item.explanation ? `<div class="text-xs sm:text-sm text-purple-100/90 leading-relaxed"><strong class="text-[#ffd000]">Giải thích:</strong><br />${formatMultilineHtml(item.explanation)}</div>` : ''}
-      <div data-ai-box="1" class="${cachedAi ? '' : 'hidden '}rounded-xl bg-black/35 border border-[#ff2a85]/35 p-3 text-xs sm:text-sm text-purple-100 leading-relaxed space-y-1">${cachedAi ? renderAiResultHtml(cachedAi) : ''}</div>
+      ${item.explanation ? `<div class="text-xs sm:text-sm text-slate-700 leading-relaxed"><strong class="text-indigo-700">Giải thích:</strong><br />${formatMultilineHtml(item.explanation)}</div>` : ''}
+      <div data-ai-box="1" class="${cachedAi ? '' : 'hidden '}rounded-xl bg-slate-900 border border-indigo-400/40 p-3 text-xs sm:text-sm text-slate-100 leading-relaxed space-y-1">${cachedAi ? renderAiResultHtml(cachedAi) : ''}</div>
     `;
-
     const aiBtn = card.querySelector('[data-ai-review="1"]');
     const aiBox = card.querySelector('[data-ai-box="1"]');
     aiBtn?.addEventListener('click', async () => {
       if (!aiBox || state.aiPendingKeys.has(sharedKey)) return;
       aiBox.classList.remove('hidden');
-      if (state.aiCacheBySharedKey[sharedKey]) {
-        aiBox.innerHTML = renderAiResultHtml(state.aiCacheBySharedKey[sharedKey]);
-        aiBtn.textContent = '✨ Xem lại AI';
-        return;
-      }
+      if (state.aiCacheBySharedKey[sharedKey]) { aiBox.innerHTML = renderAiResultHtml(state.aiCacheBySharedKey[sharedKey]); aiBtn.textContent = '✨ Xem lại AI'; return; }
       state.aiPendingKeys.add(sharedKey);
-      aiBtn.disabled = true;
-      aiBtn.textContent = '⏳ Đang hỏi...';
-      aiBox.innerHTML = `<p class="text-purple-200/80 animate-pulse">Đang lấy giải thích từ Gemini...</p>`;
+      aiBtn.disabled = true; aiBtn.textContent = '⏳ Đang hỏi...';
+      aiBox.innerHTML = `<p class="text-slate-300 animate-pulse">Đang lấy giải thích từ Gemini...</p>`;
       try {
-        const prompt = buildQuestionContextPrompt(item, getActiveMeta().name);
-        const result = await requestGeminiExplanation(prompt);
+        const result = await requestGeminiExplanation(buildQuestionContextPrompt(item, getActiveMeta().name));
         state.aiCacheBySharedKey[sharedKey] = result;
         aiBox.innerHTML = renderAiResultHtml(result);
         aiBtn.textContent = '✨ Xem lại AI';
       } catch (err) {
-        if (err?.message === 'NO_API_KEY') {
-          aiBox.innerHTML = `<p class="text-amber-200 font-bold">Chưa có Gemini API Key trên trình duyệt này. Đang mở khung cấu hình key...</p>`;
-          openAiKeyModal();
-        } else {
-          aiBox.innerHTML = `<p class="text-rose-300 font-bold">${escapeHtml(err?.message || 'Không thể lấy giải thích từ AI.')}</p>`;
-        }
+        if (err?.message === 'NO_API_KEY') { aiBox.innerHTML = `<p class="text-amber-300 font-bold">Chưa có Gemini API Key. Đang mở khung cấu hình...</p>`; openAiKeyModal(); }
+        else aiBox.innerHTML = `<p class="text-rose-300 font-bold">${escapeHtml(err?.message || 'Không thể lấy giải thích từ AI.')}</p>`;
       } finally {
         state.aiPendingKeys.delete(sharedKey);
         aiBtn.disabled = false;
       }
     });
-
     reviewFrag.appendChild(card);
   });
   dom.reviewList.innerHTML = '';
@@ -2010,9 +1763,7 @@ async function openDrawer(tab = 'bulk', editIdx = null, suggestNewSet = false) {
   if (!requireEditor('mở khung nhập/sửa câu hỏi')) return;
   setDrawerTab(tab);
   if (tab === 'bulk') {
-    if (dom.targetSetNameInput) {
-      dom.targetSetNameInput.value = suggestNewSet ? `Đề ${state.setsMeta.length + 1}` : '';
-    }
+    if (dom.targetSetNameInput) dom.targetSetNameInput.value = suggestNewSet ? `Đề ${state.setsMeta.length + 1}` : '';
     setTimeout(() => dom.bulkPasteTextarea?.focus(), 120);
   } else {
     await ensureSetQuestionsLoaded(state.activeSetId, false);
@@ -2033,35 +1784,32 @@ function setDrawerTab(tab) {
   const isBulk = tab === 'bulk';
   dom.bulkModePanel?.classList.toggle('hidden', !isBulk);
   dom.formModePanel?.classList.toggle('hidden', isBulk);
+  if (dom.tabBulkMode && dom.tabFormMode) {
+    dom.tabBulkMode.className = isBulk ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-500 text-white cursor-pointer' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 cursor-pointer';
+    dom.tabFormMode.className = !isBulk ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-500 text-white cursor-pointer' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 cursor-pointer';
+  }
 }
 
 function renderDrawerQuestionLists() {
   const questions = getActiveQuestions();
   [dom.bulkLoadedList, dom.formLoadedList].forEach(container => {
     if (!container) return;
-    if (questions.length === 0) {
-      container.innerHTML = `<p class="text-xs text-purple-200/60 italic py-2 text-center">Chưa có câu hỏi nào.</p>`;
-      return;
-    }
+    if (questions.length === 0) { container.innerHTML = `<p class="text-xs text-slate-500 italic py-2 text-center">Chưa có câu hỏi nào.</p>`; return; }
     const frag = document.createDocumentFragment();
     questions.forEach((q, idx) => {
       const item = document.createElement('div');
-      item.className = 'rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between gap-2';
+      item.className = 'rounded-xl bg-white border border-slate-200 px-3 py-2 flex items-center justify-between gap-2';
       item.innerHTML = `
         <div class="min-w-0 flex-1">
-          <span class="text-[11px] font-extrabold text-[#ff7ab5]">Câu ${idx + 1} (${q.timeLimit || 20}s):</span>
-          <span class="text-xs text-white truncate inline-block align-bottom max-w-[72%]">${escapeHtml(q.question)}</span>
+          <span class="text-[11px] font-extrabold text-rose-600">Câu ${idx + 1} (${q.timeLimit || 20}s):</span>
+          <span class="text-xs text-slate-900 truncate inline-block align-bottom max-w-[72%]">${escapeHtml(q.question)}</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button type="button" data-act="edit" class="px-2 py-1 rounded bg-white/10 hover:bg-[#ffd000] hover:text-[#1e0929] text-[11px] font-bold cursor-pointer">Sửa</button>
-          <button type="button" data-act="del" class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 text-[11px] font-bold cursor-pointer">Xóa</button>
+          <button type="button" data-act="edit" class="px-2 py-1 rounded bg-slate-100 hover:bg-amber-400 text-[11px] font-bold cursor-pointer">Sửa</button>
+          <button type="button" data-act="del" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">Xóa</button>
         </div>
       `;
-      item.querySelector('[data-act="edit"]').addEventListener('click', () => {
-        if (!requireEditor('sửa câu hỏi')) return;
-        setDrawerTab('form');
-        loadQuestionIntoForm(idx);
-      });
+      item.querySelector('[data-act="edit"]').addEventListener('click', () => { if (!requireEditor('sửa câu hỏi')) return; setDrawerTab('form'); loadQuestionIntoForm(idx); });
       item.querySelector('[data-act="del"]').addEventListener('click', () => deleteQuestionAt(idx));
       frag.appendChild(item);
     });
@@ -2073,7 +1821,6 @@ function renderDrawerQuestionLists() {
 function parseQuizInput(raw, fallbackTimeLimit = 20) {
   const text = String(raw || '').trim();
   if (!text) throw new Error('Ô nhập đang trống.');
-
   if (text.startsWith('[') || text.startsWith('{')) {
     const data = JSON.parse(text);
     const arr = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : null);
@@ -2081,88 +1828,46 @@ function parseQuizInput(raw, fallbackTimeLimit = 20) {
     return arr.map((item, idx) => {
       const question = String(item.question || '').trim();
       const options = Array.isArray(item.options) ? item.options.map(o => String(o || '').trim()) : [];
-      if (!question || options.length !== 4 || options.some(o => !o)) {
-        throw new Error(`Câu #${idx + 1} thiếu nội dung hoặc đủ 4 đáp án.`);
-      }
+      if (!question || options.length !== 4 || options.some(o => !o)) throw new Error(`Câu #${idx + 1} thiếu nội dung hoặc đủ 4 đáp án.`);
       return {
-        id: `q-${Date.now()}-${idx}`,
-        question,
-        options,
+        id: `q-${Date.now()}-${idx}`, question, options,
         correctIndex: Number.isInteger(item.correctIndex) && item.correctIndex >= 0 && item.correctIndex <= 3 ? item.correctIndex : 0,
-        timeLimit: Number.isFinite(Number(item.timeLimit))
-          ? Math.max(5, Math.min(300, Math.round(Number(item.timeLimit))))
-          : fallbackTimeLimit,
+        timeLimit: Number.isFinite(Number(item.timeLimit)) ? Math.max(5, Math.min(300, Math.round(Number(item.timeLimit)))) : fallbackTimeLimit,
         explanation: String(item.explanation || '').trim()
       };
     });
   }
-
-  // Tách các câu theo dòng bắt đầu bằng "Câu <số>:" hoặc khi có khối trống ngăn cách
   const normalized = text.replace(/\r\n/g, '\n');
   const rawBlocks = normalized.split(/\n(?=(?:câu\s*\d+\s*[:\.]))/i);
   const result = [];
-
   rawBlocks.forEach((section, bIdx) => {
-    const subBlocks = section.split(/\n\s*\n+/).map(s => s.trim()).filter(Boolean);
-    subBlocks.forEach((block, sIdx) => {
+    section.split(/\n\s*\n+/).map(s => s.trim()).filter(Boolean).forEach((block, sIdx) => {
       const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
       if (!lines.length) return;
-
-      let question = '';
-      const options = [];
-      let correctIndex = 0;
-      const explanationLines = [];
-      let inExplanation = false;
-
+      let question = ''; const options = []; let correctIndex = 0; const explanationLines = []; let inExplanation = false;
       lines.forEach(line => {
         if (inExplanation) {
-          // Dừng khối giải thích nếu gặp câu hỏi mới
-          if (/^(?:câu\s*\d+\s*[:\.])/i.test(line)) {
-            inExplanation = false;
-          } else {
-            explanationLines.push(line);
-            return;
-          }
+          if (/^(?:câu\s*\d+\s*[:\.])/i.test(line)) inExplanation = false;
+          else { explanationLines.push(line); return; }
         }
-
         const expStart = line.match(/^(?:giải thích|explanation|lời giải)\s*:\s*(.*)$/i);
-        if (expStart) {
-          inExplanation = true;
-          if (expStart[1].trim()) explanationLines.push(expStart[1].trim());
-          return;
-        }
-
+        if (expStart) { inExplanation = true; if (expStart[1].trim()) explanationLines.push(expStart[1].trim()); return; }
         const optMatch = line.match(/^(\*)?\s*([A-Da-d1-4])\s*[\.\)\:\-]\s*(.+)$/);
         if (optMatch && options.length < 4 && explanationLines.length === 0) {
           const rawOpt = optMatch[3].trim();
           const hasStar = Boolean(optMatch[1]) || /\*+$/.test(rawOpt);
-          const cleanOpt = rawOpt.replace(/\*+$/, '').trim();
-          const pos = options.length;
-          options.push(cleanOpt);
-          if (hasStar) correctIndex = pos;
+          options.push(rawOpt.replace(/\*+$/, '').trim());
+          if (hasStar) correctIndex = options.length - 1;
           return;
         }
-
-        if (!question && options.length === 0) {
-          question = line.replace(/^(?:câu\s*\d+\s*[:\.\-]?)\s*/i, '').trim();
-        } else if (options.length === 0) {
-          question += ' ' + line;
-        }
+        if (!question && options.length === 0) question = line.replace(/^(?:câu\s*\d+\s*[:\.\-]?)\s*/i, '').trim();
+        else if (options.length === 0) question += ' ' + line;
       });
-
       if (question && options.length === 4 && options.every(Boolean)) {
-        result.push({
-          id: `q-txt-${Date.now()}-${bIdx}-${sIdx}`,
-          question,
-          options,
-          correctIndex,
-          timeLimit: fallbackTimeLimit,
-          explanation: explanationLines.join('\n').trim()
-        });
+        result.push({ id: `q-txt-${Date.now()}-${bIdx}-${sIdx}`, question, options, correctIndex, timeLimit: fallbackTimeLimit, explanation: explanationLines.join('\n').trim() });
       }
     });
   });
-
   if (result.length === 0) throw new Error('Không đọc được câu hỏi hợp lệ.');
   return result;
 }
@@ -2175,7 +1880,7 @@ async function handleSaveAsNewSet() {
     setBusyState(true);
     const name = dom.targetSetNameInput?.value.trim() || `Đề ${state.setsMeta.length + 1}`;
     const newId = `set-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const newMeta = makeMetaEntry(newId, name, parsed.length, false);
+    const newMeta = makeMetaEntry(newId, name, parsed.length, false, Date.now(), false);
     state.setsMeta = normalizeMetaList(state.setsMeta.concat(newMeta));
     state.activeSetId = newId;
     state.questionsBySetId[newId] = parsed;
@@ -2189,11 +1894,8 @@ async function handleSaveAsNewSet() {
     SoundEngine.correct(1);
     showToast(`Đã lưu "${name}" (${parsed.length} câu, ${defaultTime}s/câu)!`, 'success');
   } catch (err) {
-    SoundEngine.wrong();
-    showToast(err.message || 'Lỗi dữ liệu.', 'error');
-  } finally {
-    setBusyState(false);
-  }
+    SoundEngine.wrong(); showToast(err.message || 'Lỗi dữ liệu.', 'error');
+  } finally { setBusyState(false); }
 }
 
 async function handleAppendIntoTargetSet() {
@@ -2204,17 +1906,15 @@ async function handleAppendIntoTargetSet() {
     setBusyState(true);
     const customName = dom.targetSetNameInput?.value.trim() || '';
     let targetId = state.activeSetId;
-
     if (customName) {
       const existing = state.setsMeta.find(m => m.name.toLowerCase() === customName.toLowerCase());
       if (existing) {
-        targetId = existing.id;
-        state.activeSetId = targetId;
+        targetId = existing.id; state.activeSetId = targetId;
         const cur = await ensureSetQuestionsLoaded(targetId, false);
         await writeSetQuestionsAndMeta(targetId, cur.concat(parsed));
       } else {
         targetId = `set-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        state.setsMeta = normalizeMetaList(state.setsMeta.concat(makeMetaEntry(targetId, customName, parsed.length, false)));
+        state.setsMeta = normalizeMetaList(state.setsMeta.concat(makeMetaEntry(targetId, customName, parsed.length, false, Date.now(), false)));
         state.activeSetId = targetId;
         await writeSetQuestionsAndMeta(targetId, parsed);
       }
@@ -2222,25 +1922,19 @@ async function handleAppendIntoTargetSet() {
       const cur = await ensureSetQuestionsLoaded(targetId, false);
       await writeSetQuestionsAndMeta(targetId, cur.concat(parsed));
     }
-
     if (dom.bulkPasteTextarea) dom.bulkPasteTextarea.value = '';
     if (dom.targetSetNameInput) dom.targetSetNameInput.value = '';
     SoundEngine.correct(1);
     showToast(`Đã thêm ${parsed.length} câu vào "${getActiveMeta().name}"!`, 'success');
   } catch (err) {
-    SoundEngine.wrong();
-    showToast(err.message || 'Lỗi dữ liệu.', 'error');
-  } finally {
-    setBusyState(false);
-  }
+    SoundEngine.wrong(); showToast(err.message || 'Lỗi dữ liệu.', 'error');
+  } finally { setBusyState(false); }
 }
 
 function resetManualFormFields() {
   state.editingIndex = null;
   if (dom.formHeaderTitle) dom.formHeaderTitle.textContent = `Thêm câu hỏi vào "${getActiveMeta().name}"`;
-  [dom.qPromptInput, dom.qOpt0, dom.qOpt1, dom.qOpt2, dom.qOpt3, dom.qExplainInput].forEach(el => {
-    if (el) el.value = '';
-  });
+  [dom.qPromptInput, dom.qOpt0, dom.qOpt1, dom.qOpt2, dom.qOpt3, dom.qExplainInput].forEach(el => { if (el) el.value = ''; });
   if (dom.qCorrectSelect) dom.qCorrectSelect.value = '0';
   if (dom.qTimeInput) dom.qTimeInput.value = '20';
 }
@@ -2263,32 +1957,20 @@ function loadQuestionIntoForm(idx) {
 async function saveManualQuestion() {
   if (!requireEditor('lưu câu hỏi') || state.isBusy) return;
   const question = dom.qPromptInput?.value.trim() || '';
-  const options = [
-    dom.qOpt0?.value.trim() || '',
-    dom.qOpt1?.value.trim() || '',
-    dom.qOpt2?.value.trim() || '',
-    dom.qOpt3?.value.trim() || ''
-  ];
-  if (!question || options.some(o => !o)) {
-    showToast('Vui lòng nhập đầy đủ câu hỏi và 4 đáp án.', 'error');
-    return;
-  }
-
+  const options = [dom.qOpt0?.value.trim() || '', dom.qOpt1?.value.trim() || '', dom.qOpt2?.value.trim() || '', dom.qOpt3?.value.trim() || ''];
+  if (!question || options.some(o => !o)) { showToast('Vui lòng nhập đầy đủ câu hỏi và 4 đáp án.', 'error'); return; }
   setBusyState(true);
   const activeId = state.activeSetId;
   const currentQs = (await ensureSetQuestionsLoaded(activeId, false)).slice();
   const rec = {
     id: state.editingIndex !== null && currentQs[state.editingIndex] ? currentQs[state.editingIndex].id : `q-${Date.now()}`,
-    question,
-    options,
+    question, options,
     correctIndex: parseInt(dom.qCorrectSelect?.value, 10) || 0,
     timeLimit: Math.max(5, Math.min(300, parseInt(dom.qTimeInput?.value, 10) || 20)),
     explanation: dom.qExplainInput?.value.trim() || ''
   };
-
   if (state.editingIndex !== null && currentQs[state.editingIndex]) currentQs[state.editingIndex] = rec;
   else currentQs.push(rec);
-
   resetManualFormFields();
   await writeSetQuestionsAndMeta(activeId, currentQs);
   setBusyState(false);
@@ -2299,31 +1981,15 @@ async function saveManualQuestion() {
 function bindEvents() {
   dom.aiKeyModalBtn?.addEventListener('click', openAiKeyModal);
   dom.closeAiKeyModalBtn?.addEventListener('click', closeAiKeyModal);
-  dom.toggleGeminiKeyVisibilityBtn?.addEventListener('click', () => {
-    const currentlyHidden = dom.geminiApiKeyInput?.type === 'password';
-    setGeminiKeyInputVisibility(currentlyHidden);
-  });
-  dom.aiKeyOverlay?.addEventListener('click', (e) => {
-    if (e.target === dom.aiKeyOverlay) closeAiKeyModal();
-  });
+  dom.toggleGeminiKeyVisibilityBtn?.addEventListener('click', () => setGeminiKeyInputVisibility(dom.geminiApiKeyInput?.type === 'password'));
+  dom.aiKeyOverlay?.addEventListener('click', (e) => { if (e.target === dom.aiKeyOverlay) closeAiKeyModal(); });
   dom.saveGeminiApiKeyBtn?.addEventListener('click', () => {
     const check = validateGeminiKeyFormat(dom.geminiApiKeyInput?.value || '');
-    if (!check.ok) {
-      showToast(check.message, 'error');
-      dom.geminiApiKeyInput?.focus();
-      return;
-    }
-    setGeminiApiKey(check.value);
-    updateAiKeyBadge();
-    closeAiKeyModal();
-    showToast('Đã lưu Gemini API Key vào trình duyệt!', 'success');
+    if (!check.ok) { showToast(check.message, 'error'); dom.geminiApiKeyInput?.focus(); return; }
+    setGeminiApiKey(check.value); updateAiKeyBadge(); closeAiKeyModal(); showToast('Đã lưu Gemini API Key vào trình duyệt!', 'success');
   });
   dom.clearGeminiApiKeyBtn?.addEventListener('click', () => {
-    setGeminiApiKey('');
-    if (dom.geminiApiKeyInput) dom.geminiApiKeyInput.value = '';
-    setGeminiKeyInputVisibility(false);
-    updateAiKeyBadge();
-    showToast('Đã xóa Gemini API Key khỏi trình duyệt.', 'info');
+    setGeminiApiKey(''); if (dom.geminiApiKeyInput) dom.geminiApiKeyInput.value = ''; setGeminiKeyInputVisibility(false); updateAiKeyBadge(); showToast('Đã xóa Gemini API Key khỏi trình duyệt.', 'info');
   });
   dom.askAiCurrentBtn?.addEventListener('click', handleAskAiForCurrentQuestion);
 
@@ -2361,15 +2027,8 @@ function bindEvents() {
   dom.backToLobbyBtn?.addEventListener('click', () => switchView('lobby'));
   dom.exitGameBtn?.addEventListener('click', () => switchView('lobby'));
 
-  dom.setFilterInput?.addEventListener('input', (e) => {
-    state.setFilterText = e.target.value || '';
-    renderSetSelector();
-  });
-
-  dom.questionSearchInput?.addEventListener('input', (e) => {
-    state.questionFilterText = e.target.value || '';
-    renderLobby();
-  });
+  dom.setFilterInput?.addEventListener('input', (e) => { state.setFilterText = e.target.value || ''; renderSetSelector(); });
+  dom.questionSearchInput?.addEventListener('input', (e) => { state.questionFilterText = e.target.value || ''; renderLobby(); });
 
   dom.quizSetSelect?.addEventListener('change', async (e) => {
     const id = e.target.value;
@@ -2382,6 +2041,7 @@ function bindEvents() {
     await ensureSetQuestionsLoaded(id, false);
   });
 
+  dom.lockSetBtn?.addEventListener('click', toggleLockActiveSet);
   dom.applyTimeToAllBtn?.addEventListener('click', applyTimeToEntireActiveSet);
   dom.pinSetBtn?.addEventListener('click', togglePinActiveSet);
   dom.duplicateSetBtn?.addEventListener('click', duplicateActiveSet);
@@ -2391,6 +2051,7 @@ function bindEvents() {
   dom.undoDeleteBtn?.addEventListener('click', undoLastDeletedQuestion);
 
   dom.copySetJsonBtn?.addEventListener('click', async () => {
+    if (!canAccessSet(getActiveMeta())) return showToast('Bộ đề đang khóa.', 'error');
     const qs = await ensureSetQuestionsLoaded(state.activeSetId, false);
     if (!qs.length) return showToast('Bộ đề trống.', 'error');
     await navigator.clipboard.writeText(JSON.stringify(qs, null, 2));
@@ -2398,15 +2059,13 @@ function bindEvents() {
   });
 
   dom.downloadSetJsonBtn?.addEventListener('click', async () => {
+    if (!canAccessSet(getActiveMeta())) return showToast('Bộ đề đang khóa.', 'error');
     const qs = await ensureSetQuestionsLoaded(state.activeSetId, false);
     if (!qs.length) return showToast('Bộ đề trống.', 'error');
     const blob = new Blob([JSON.stringify(qs, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `${getActiveMeta().name}.json`;
-    a.click();
-    a.remove();
+    a.href = url; a.download = `${getActiveMeta().name}.json`; a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
@@ -2414,20 +2073,12 @@ function bindEvents() {
     if (!requireEditor('đổi tên bộ đề')) return;
     const willShow = dom.renameSetBox?.classList.contains('hidden');
     dom.renameSetBox?.classList.toggle('hidden', !willShow);
-    if (willShow && dom.renameSetInput) {
-      dom.renameSetInput.value = getActiveMeta().name;
-      dom.renameSetInput.focus();
-      dom.renameSetInput.select();
-    }
+    if (willShow && dom.renameSetInput) { dom.renameSetInput.value = getActiveMeta().name; dom.renameSetInput.focus(); dom.renameSetInput.select(); }
   });
 
   dom.renameSetInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      renameActiveSet();
-    } else if (e.key === 'Escape') {
-      dom.renameSetBox?.classList.add('hidden');
-    }
+    if (e.key === 'Enter') { e.preventDefault(); renameActiveSet(); }
+    else if (e.key === 'Escape') dom.renameSetBox?.classList.add('hidden');
   });
 
   dom.confirmRenameSetBtn?.addEventListener('click', renameActiveSet);
@@ -2453,26 +2104,14 @@ function bindEvents() {
   dom.saveManualQuestionBtn?.addEventListener('click', saveManualQuestion);
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && dom.aiKeyOverlay && !dom.aiKeyOverlay.classList.contains('hidden')) {
-      closeAiKeyModal();
-      return;
-    }
-    if (e.key === 'Escape' && dom.builderDrawer && !dom.builderDrawer.classList.contains('translate-x-full')) {
-      closeDrawer();
-      return;
-    }
+    if (e.key === 'Escape' && dom.aiKeyOverlay && !dom.aiKeyOverlay.classList.contains('hidden')) { closeAiKeyModal(); return; }
+    if (e.key === 'Escape' && dom.builderDrawer && !dom.builderDrawer.classList.contains('translate-x-full')) { closeDrawer(); return; }
     if (state.view !== 'game' || (dom.builderDrawer && !dom.builderDrawer.classList.contains('translate-x-full'))) return;
     const k = e.key.toLowerCase();
     if (!state.answeredCurrent) {
       const map = { '1': 0, 'a': 0, '2': 1, 'b': 1, '3': 2, 'c': 2, '4': 3, 'd': 3 };
-      if (Object.prototype.hasOwnProperty.call(map, k)) {
-        e.preventDefault();
-        handleSelectOption(map[k]);
-      }
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      nextQuestion();
-    }
+      if (Object.prototype.hasOwnProperty.call(map, k)) { e.preventDefault(); handleSelectOption(map[k]); }
+    } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextQuestion(); }
   });
 }
 
