@@ -22,80 +22,80 @@
   </script>
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body class="min-h-screen text-white selection:bg-[#ff2a85] selection:text-white">
+<body class="min-h-screen text-slate-900 selection:bg-rose-500 selection:text-white">
   <div id="toastContainer" class="fixed top-4 right-4 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#1b0726]/85 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-slate-900/10 bg-white/85 backdrop-blur-md shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <button id="homeLogoBtn" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#ff2a85] to-[#8b1ec4] flex items-center justify-center shadow-lg shadow-[#ff2a85]/30 text-xl font-black">⚡</div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-sky-500 flex items-center justify-center shadow-md shadow-rose-500/25 text-xl font-black text-white">⚡</div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-extrabold text-base sm:text-lg tracking-tight">Quizizz Mini</span>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ffd000]/20 text-[#ffd000] border border-[#ffd000]/30">Multi-Set</span>
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">Quizizz Mini</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Pop Edition</span>
           </div>
-          <p class="text-[11px] text-purple-200/70 hidden sm:block">Chế độ chơi &amp; quản lý đa bộ đề</p>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Chế độ chơi &amp; quản lý đa bộ đề</p>
         </div>
       </button>
 
       <div class="flex items-center gap-2">
-        <button id="refreshCloudBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100 cursor-pointer" title="Đồng bộ lại từ Firebase">🔄</button>
-        <button id="aiKeyModalBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100 cursor-pointer" title="Cấu hình Gemini API Key (lưu tại trình duyệt)">
+        <button id="refreshCloudBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer" title="Đồng bộ lại từ Firebase">🔄</button>
+        <button id="aiKeyModalBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 cursor-pointer" title="Cấu hình Gemini API Key (lưu tại trình duyệt)">
           <span>🤖</span>
           <span id="aiKeyStatusLabel" class="hidden sm:inline">AI Key</span>
         </button>
-        <button id="soundToggleBtn" type="button" aria-pressed="true" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100 cursor-pointer">
+        <button id="soundToggleBtn" type="button" aria-pressed="true" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">
           <span id="soundIcon">🔊</span>
           <span id="soundLabel" class="hidden sm:inline">Âm thanh: Bật</span>
         </button>
-        <button id="headerPasteBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-[#ff2a85] to-[#e21b3c] text-white cursor-pointer">
+        <button id="headerPasteBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-rose-500 to-orange-500 hover:brightness-105 text-white shadow-sm cursor-pointer">
           <span>📋</span>
           <span>Dán mã</span>
-          <span id="headerCountPill" class="ml-0.5 px-2 py-0.5 rounded-full text-[11px] bg-black/25 font-mono">0</span>
+          <span id="headerCountPill" class="ml-0.5 px-2 py-0.5 rounded-full text-[11px] bg-black/20 font-mono">0</span>
         </button>
       </div>
     </div>
 
     <!-- Role & Owner PIN Bar -->
-    <div class="border-t border-white/10 bg-black/25">
+    <div class="border-t border-slate-900/10 bg-gradient-to-r from-amber-50 via-rose-50 to-sky-50">
       <div class="max-w-5xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span id="ownerRoleBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/35">
+          <span id="ownerRoleBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
             👀 Chế độ Xem &amp; Chơi
           </span>
         </div>
 
         <div id="ownerLoginBox" class="flex items-center gap-2">
-          <input id="ownerPinInput" type="password" inputmode="numeric" maxlength="16" placeholder="Mã PIN chủ sở hữu..." class="w-36 sm:w-44 rounded-xl bg-black/45 border border-white/15 px-3 py-1.5 text-xs font-bold text-white outline-none focus:border-[#ffd000]" />
-          <button id="ownerUnlockBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#ffd000] text-[#1e0929] hover:brightness-105 cursor-pointer">Mở quyền sửa</button>
-          <button id="ownerLockBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 border border-white/15 text-purple-100 cursor-pointer">🔒 Khóa quyền</button>
+          <input id="ownerPinInput" type="password" inputmode="numeric" maxlength="16" placeholder="Mã PIN quyền sửa..." class="w-36 sm:w-44 rounded-xl bg-white border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-rose-500" />
+          <button id="ownerUnlockBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-900 cursor-pointer">Mở quyền sửa</button>
+          <button id="ownerLockBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer">🔒 Khóa quyền</button>
         </div>
       </div>
     </div>
   </header>
 
   <!-- Gemini API Key Modal (localStorage only) -->
-  <div id="aiKeyOverlay" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-white/20 animate-pop-in">
+  <div id="aiKeyOverlay" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 animate-pop-in">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="text-base sm:text-lg font-black text-white">🤖 Cấu hình Gemini API Key</h2>
-        <button id="closeAiKeyModalBtn" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-xs cursor-pointer">✕</button>
+        <h2 class="text-base sm:text-lg font-black text-slate-900">🤖 Cấu hình Gemini API Key</h2>
+        <button id="closeAiKeyModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs cursor-pointer">✕</button>
       </div>
-      <p class="text-xs text-purple-100/80 leading-relaxed">
-        Key chỉ được lưu cục bộ trong <code class="text-[#ffd000]">localStorage</code> trên trình duyệt hiện tại để gọi giải thích câu hỏi, <strong>không</strong> lưu vào mã nguồn đẩy lên GitHub.
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Key chỉ được lưu cục bộ trong <code class="text-rose-600 font-bold">localStorage</code> trên trình duyệt hiện tại để gọi giải thích câu hỏi, <strong>không</strong> lưu vào mã nguồn đẩy lên GitHub.
       </p>
       <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <label for="geminiApiKeyInput" class="block text-xs font-extrabold text-[#ffd000]">Gemini API Key</label>
-          <button id="toggleGeminiKeyVisibilityBtn" type="button" class="text-[11px] font-bold text-purple-200 hover:text-[#ffd000] cursor-pointer">👁️ Hiện key</button>
+          <label for="geminiApiKeyInput" class="block text-xs font-extrabold text-slate-800">Gemini API Key</label>
+          <button id="toggleGeminiKeyVisibilityBtn" type="button" class="text-[11px] font-bold text-sky-700 hover:text-rose-600 cursor-pointer">👁️ Hiện key</button>
         </div>
-        <input id="geminiApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khóa API từ Google AI Studio..." class="w-full rounded-xl bg-black/45 border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-white outline-none focus:border-[#ffd000]" />
-        <p id="aiKeySavedHint" class="text-[11px] font-bold text-purple-200/75"></p>
+        <input id="geminiApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khóa API từ Google AI Studio..." class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-900 outline-none focus:border-sky-500" />
+        <p id="aiKeySavedHint" class="text-[11px] font-bold text-slate-500"></p>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-        <button id="clearGeminiApiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-rose-200 cursor-pointer">Xóa key</button>
-        <button id="saveGeminiApiKeyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#ffd000] text-[#1e0929] hover:brightness-105 cursor-pointer">Lưu vào trình duyệt</button>
+        <button id="clearGeminiApiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 cursor-pointer">Xóa key</button>
+        <button id="saveGeminiApiKeyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-900 cursor-pointer">Lưu vào trình duyệt</button>
       </div>
     </div>
   </div>
@@ -105,75 +105,79 @@
     <section id="lobbyView" class="space-y-6 animate-pop-in">
       <div class="glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-bold text-purple-100">
-            <span id="lobbyStatusDot" class="w-2 h-2 rounded-full bg-purple-300"></span>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900">
+            <span id="lobbyStatusDot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
             <span id="lobbyStatusBadge">Đang tải bộ đề...</span>
           </div>
-          <div id="cloudSyncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-200">
+          <div id="cloudSyncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-800">
             ⏳ Đang đồng bộ Firebase...
           </div>
         </div>
 
         <!-- Set Switcher -->
-        <div class="rounded-2xl bg-black/25 border border-white/10 p-4 space-y-3">
+        <div class="surface-soft rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-[#ffd000]">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
               🗂️ Bộ đề hiện tại (<span id="totalSetsCount">1</span> bộ)
             </span>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button id="pinSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100 cursor-pointer">📌 Ghim đề</button>
-              <button id="duplicateSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100 cursor-pointer">📑 Nhân bản</button>
-              <button id="quickNewSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-200 cursor-pointer">+ Tạo đề mới</button>
-              <button id="renameSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100 cursor-pointer">✏️ Đổi tên</button>
-              <button id="copySetJsonBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100 cursor-pointer">📋 Copy JSON</button>
-              <button id="downloadSetJsonBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100 cursor-pointer">⬇️ Tải JSON</button>
-              <button id="deleteCurrentSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-rose-200 cursor-pointer">🗑️ Xóa bộ đề hiện tại</button>
+              <button id="lockSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 cursor-pointer">🔓 Đang mở đề</button>
+              <button id="pinSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">📌 Ghim đề</button>
+              <button id="duplicateSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">📑 Nhân bản</button>
+              <button id="quickNewSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-800 cursor-pointer">+ Tạo đề mới</button>
+              <button id="renameSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">✏️ Đổi tên</button>
+              <button id="copySetJsonBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">📋 Copy JSON</button>
+              <button id="downloadSetJsonBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">⬇️ Tải JSON</button>
+              <button id="deleteCurrentSetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 cursor-pointer">🗑️ Xóa bộ đề hiện tại</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="setFilterInput" type="search" placeholder="🔍 Lọc nhanh tên bộ đề..." class="sm:col-span-5 rounded-xl bg-[#1e0929] border border-white/20 px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none focus:border-[#ffd000]" />
-            <select id="quizSetSelect" class="sm:col-span-7 rounded-xl bg-[#1e0929] border border-white/20 px-3.5 py-2.5 text-sm font-bold text-white outline-none focus:border-[#ff2a85] cursor-pointer"></select>
+            <input id="setFilterInput" type="search" placeholder="🔍 Lọc nhanh tên bộ đề..." class="sm:col-span-5 rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 outline-none focus:border-sky-500" />
+            <select id="quizSetSelect" class="sm:col-span-7 rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-rose-500 cursor-pointer"></select>
           </div>
 
           <div id="renameSetBox" class="hidden flex items-center gap-2 pt-1">
-            <input id="renameSetInput" type="text" placeholder="Nhập tên mới cho bộ đề..." class="flex-1 rounded-xl bg-black/45 border border-white/15 px-3.5 py-2 text-sm text-white outline-none" />
-            <button id="confirmRenameSetBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#ffd000] text-[#1e0929] cursor-pointer">Lưu tên</button>
+            <input id="renameSetInput" type="text" placeholder="Nhập tên mới cho bộ đề..." class="flex-1 rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-sky-500" />
+            <button id="confirmRenameSetBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-900 cursor-pointer">Lưu tên</button>
           </div>
         </div>
 
         <div class="space-y-2">
-          <h1 id="activeSetTitleDisplay" class="text-2xl sm:text-4xl font-black tracking-tight text-white">Đề 1</h1>
-          <p class="text-sm sm:text-base text-purple-100/80 max-w-2xl">
-            Chế độ xem &amp; chơi mở cho tất cả mọi người. Quyền thêm, sửa, xóa hoặc quản lý bộ đề dành cho chủ sở hữu hoặc người đã được duyệt.
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 id="activeSetTitleDisplay" class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">Đề 1</h1>
+            <span id="activeSetLockBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 border border-rose-300">🔒 Đã khóa</span>
+          </div>
+          <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+            Chế độ xem &amp; chơi mở cho các đề đang mở. Quyền thêm, sửa, xóa hoặc <strong>mở/khóa từng bộ đề</strong> dùng chung với quyền chỉnh sửa.
           </p>
         </div>
 
         <!-- Action Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button id="lobbyPasteCodeBtn" type="button" class="text-left rounded-2xl p-5 bg-[#2e0f3d]/90 hover:bg-[#3a144d] border-2 border-[#ff2a85]/45 cursor-pointer flex items-start gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#ff2a85] to-[#c91865] flex items-center justify-center text-2xl shrink-0">📋</div>
+          <button id="lobbyPasteCodeBtn" type="button" class="text-left rounded-2xl p-5 bg-gradient-to-br from-rose-500 to-orange-500 hover:brightness-105 text-white shadow-md shadow-rose-500/20 cursor-pointer flex items-start gap-4 transition">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">📋</div>
             <div>
-              <span class="font-black text-base sm:text-lg text-white block">Dán mã câu hỏi (JSON / Văn bản)</span>
-              <span class="text-xs sm:text-sm text-purple-100/80">Đẩy đề mới giữ nguyên đề cũ hoặc nạp vào đề đích.</span>
+              <span class="font-black text-base sm:text-lg block">Dán mã câu hỏi (JSON / Văn bản)</span>
+              <span class="text-xs sm:text-sm text-white/90">Đẩy đề mới giữ nguyên đề cũ hoặc nạp vào đề đích.</span>
             </div>
           </button>
 
-          <button id="lobbyManualCreateBtn" type="button" class="text-left rounded-2xl p-5 bg-[#3a144d]/75 hover:bg-[#46195c] border-2 border-white/15 cursor-pointer flex items-start gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-[#ffd000] text-[#1e0929] flex items-center justify-center text-2xl shrink-0">✏️</div>
+          <button id="lobbyManualCreateBtn" type="button" class="text-left rounded-2xl p-5 bg-gradient-to-br from-sky-500 to-indigo-600 hover:brightness-105 text-white shadow-md shadow-sky-500/20 cursor-pointer flex items-start gap-4 transition">
+            <div class="w-12 h-12 rounded-2xl bg-amber-300 text-slate-900 flex items-center justify-center text-2xl shrink-0">✏️</div>
             <div>
-              <span class="font-black text-base sm:text-lg text-white block">Tạo câu hỏi thủ công</span>
-              <span class="text-xs sm:text-sm text-purple-100/80">Thêm hoặc sửa từng câu hỏi trong bộ đề hiện tại.</span>
+              <span class="font-black text-base sm:text-lg block">Tạo câu hỏi thủ công</span>
+              <span class="text-xs sm:text-sm text-white/90">Thêm hoặc sửa từng câu hỏi trong bộ đề hiện tại.</span>
             </div>
           </button>
         </div>
 
         <!-- Time Per Question Control Panel -->
-        <div class="rounded-2xl bg-black/25 border border-white/12 p-4 space-y-2">
+        <div class="surface-soft rounded-2xl p-4 space-y-2">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-[#ffd000]">⏱️ Thời gian làm 1 câu:</span>
-              <select id="playTimeOverrideSelect" class="rounded-xl bg-[#1e0929] border border-white/20 px-3 py-1.5 text-xs sm:text-sm font-bold text-white outline-none focus:border-[#ffd000] cursor-pointer">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700">⏱️ Thời gian làm 1 câu:</span>
+              <select id="playTimeOverrideSelect" class="rounded-xl bg-white border border-slate-300 px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-900 outline-none focus:border-sky-500 cursor-pointer">
                 <option value="default">Theo từng câu (mặc định)</option>
                 <option value="10">10 giây / câu</option>
                 <option value="15">15 giây / câu</option>
@@ -187,53 +191,53 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-purple-200/80">Đặt cố định cả đề:</span>
-              <input id="bulkSetTimeInput" type="number" min="5" max="300" value="20" class="w-20 rounded-xl bg-black/45 border border-white/15 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white outline-none focus:border-[#ffd000]" title="Số giây lưu cố định cho cả bộ đề" />
-              <button id="applyTimeToAllBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100 cursor-pointer">
+              <span class="text-xs font-bold text-slate-600">Đặt cố định cả đề:</span>
+              <input id="bulkSetTimeInput" type="number" min="5" max="300" value="20" class="w-20 rounded-xl bg-white border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 outline-none focus:border-sky-500" title="Số giây lưu cố định cho cả bộ đề" />
+              <button id="applyTimeToAllBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 cursor-pointer">
                 💾 Lưu thời gian cho cả đề
               </button>
             </div>
           </div>
-          <p class="text-[11px] text-purple-200/70">
-            Chọn mức giây ở ô bên trái để áp dụng ngay cho lượt chơi sắp tới (kể cả khi đang ở chế độ Xem &amp; Chơi), hoặc bấm <strong>Lưu thời gian cho cả đề</strong> để cập nhật cố định lên Firebase.
+          <p class="text-[11px] text-slate-500">
+            Chọn mức giây ở ô bên trái để áp dụng ngay cho lượt chơi sắp tới, hoặc bấm <strong>Lưu thời gian cho cả đề</strong> để cập nhật cố định lên Firebase.
           </p>
         </div>
 
         <!-- Start Game Bar -->
-        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/10">
-          <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-semibold">
-            <label class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-              <input id="shuffleQuestionsCheckbox" type="checkbox" class="w-4 h-4 accent-[#ff2a85]" />
+        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-200">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700">
+            <label class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
+              <input id="shuffleQuestionsCheckbox" type="checkbox" class="w-4 h-4 accent-rose-500" />
               <span>Xáo trộn câu hỏi</span>
             </label>
-            <label class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-              <input id="shuffleOptionsCheckbox" type="checkbox" checked class="w-4 h-4 accent-[#ff2a85]" />
+            <label class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
+              <input id="shuffleOptionsCheckbox" type="checkbox" checked class="w-4 h-4 accent-rose-500" />
               <span>Đảo 4 thẻ màu</span>
             </label>
           </div>
 
-          <button id="startGameBtn" type="button" disabled class="px-7 py-4 rounded-2xl font-black text-base sm:text-lg disabled:opacity-45 bg-gradient-to-r from-[#ff2a85] via-[#e21b3c] to-[#ffd000] text-white cursor-pointer shadow-lg shadow-[#ff2a85]/25">
+          <button id="startGameBtn" type="button" disabled class="px-7 py-4 rounded-2xl font-black text-base sm:text-lg disabled:opacity-45 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 text-white cursor-pointer shadow-lg shadow-emerald-500/25">
             <span>▶</span>
             <span id="startGameBtnLabel">Bắt đầu chơi (0 câu)</span>
           </button>
         </div>
 
         <!-- Guest Edit Permission Request Form -->
-        <div id="guestRequestPanel" class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 space-y-2.5">
+        <div id="guestRequestPanel" class="rounded-2xl bg-amber-50 border border-amber-300 p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-[#ffd000]">📩 Muốn sửa/thêm/xóa đề? Gửi yêu cầu quyền tới chủ sở hữu</span>
-            <span id="guestRequestStatusText" class="text-xs font-bold text-emerald-300"></span>
+            <span class="text-xs font-extrabold text-amber-900">📩 Muốn mở đề bị khóa hoặc sửa/thêm/xóa đề? Gửi yêu cầu quyền sửa</span>
+            <span id="guestRequestStatusText" class="text-xs font-bold text-emerald-700"></span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="guestNameInput" type="text" placeholder="Tên của bạn..." class="sm:col-span-4 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-[#ffd000]" />
-            <input id="guestReasonInput" type="text" placeholder="Nội dung cần sửa hoặc thêm..." class="sm:col-span-5 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-[#ffd000]" />
-            <button id="sendAccessRequestBtn" type="button" class="sm:col-span-3 py-2 px-3 rounded-xl text-xs font-extrabold bg-[#ff2a85] hover:bg-[#ff4294] text-white cursor-pointer">Gửi yêu cầu</button>
+            <input id="guestNameInput" type="text" placeholder="Tên của bạn..." class="sm:col-span-4 rounded-xl bg-white border border-amber-300 px-3 py-2 text-xs text-slate-900 outline-none focus:border-rose-500" />
+            <input id="guestReasonInput" type="text" placeholder="Nội dung cần mở đề hoặc sửa..." class="sm:col-span-5 rounded-xl bg-white border border-amber-300 px-3 py-2 text-xs text-slate-900 outline-none focus:border-rose-500" />
+            <button id="sendAccessRequestBtn" type="button" class="sm:col-span-3 py-2 px-3 rounded-xl text-xs font-extrabold bg-rose-500 hover:bg-rose-600 text-white cursor-pointer">Gửi yêu cầu</button>
           </div>
         </div>
 
         <!-- Owner Requests Inbox -->
-        <div id="ownerRequestsPanel" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-400/30 p-4 space-y-2.5">
-          <div class="text-xs font-extrabold text-emerald-200">📬 Yêu cầu quyền sửa từ người dùng</div>
+        <div id="ownerRequestsPanel" class="hidden rounded-2xl bg-emerald-50 border border-emerald-300 p-4 space-y-2.5">
+          <div class="text-xs font-extrabold text-emerald-900">📬 Yêu cầu quyền sửa từ người dùng</div>
           <div id="ownerRequestsList" class="space-y-2"></div>
         </div>
       </div>
@@ -241,14 +245,14 @@
       <!-- Questions List + Search + Undo Delete -->
       <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base sm:text-lg font-extrabold text-white">📚 Danh sách câu hỏi</h2>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📚 Danh sách câu hỏi</h2>
           <div class="flex items-center gap-2">
-            <button id="undoDeleteBtn" type="button" class="hidden px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-400 text-[#1e0929] cursor-pointer">↩ Hoàn tác xóa</button>
-            <span id="lobbyListSummary" class="text-xs sm:text-sm font-bold text-[#ffd000]">0 câu hỏi</span>
+            <button id="undoDeleteBtn" type="button" class="hidden px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-900 cursor-pointer">↩ Hoàn tác xóa</button>
+            <span id="lobbyListSummary" class="text-xs sm:text-sm font-bold text-indigo-700">0 câu hỏi</span>
           </div>
         </div>
 
-        <input id="questionSearchInput" type="search" placeholder="🔎 Tìm nhanh nội dung câu hỏi hoặc đáp án..." class="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-white outline-none focus:border-[#ffd000]" />
+        <input id="questionSearchInput" type="search" placeholder="🔎 Tìm nhanh nội dung câu hỏi hoặc đáp án..." class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 outline-none focus:border-sky-500" />
         <div id="lobbyQuestionsContainer"></div>
       </div>
     </section>
@@ -258,52 +262,52 @@
       <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
-            <button id="exitGameBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/25 border border-white/15 text-xs font-bold cursor-pointer">← Thoát ván</button>
-            <div class="px-3.5 py-1.5 rounded-xl bg-white/10 text-xs sm:text-sm font-extrabold">
-              Câu <span id="currentQNum" class="text-[#ffd000]">1</span>/<span id="totalQNum">1</span>
+            <button id="exitGameBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 border border-slate-200 text-xs font-bold text-slate-800 cursor-pointer">← Thoát ván</button>
+            <div class="px-3.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-extrabold text-indigo-900">
+              Câu <span id="currentQNum" class="text-rose-600">1</span>/<span id="totalQNum">1</span>
             </div>
-            <div id="streakBadge" class="px-3.5 py-1.5 rounded-xl bg-white/10 border border-[#ffd000]/40 text-[#ffd000] text-xs sm:text-sm font-extrabold">
+            <div id="streakBadge" class="px-3.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-extrabold">
               🔥 Streak: <span id="streakCount">0</span>
             </div>
           </div>
 
           <div class="flex items-center gap-2.5 ml-auto">
-            <div class="px-3.5 py-1.5 rounded-xl bg-black/35 text-right">
-              <span class="text-[10px] uppercase text-purple-200/75 block">Điểm</span>
-              <span id="liveScore" class="text-base sm:text-lg font-black text-[#ffd000]">0</span>
+            <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-right">
+              <span class="text-[10px] uppercase text-slate-300 block">Điểm</span>
+              <span id="liveScore" class="text-base sm:text-lg font-black text-amber-300">0</span>
             </div>
-            <div id="timerPill" class="w-14 h-12 rounded-2xl bg-gradient-to-br from-[#ff2a85] to-[#8b1ec4] flex flex-col items-center justify-center">
+            <div id="timerPill" class="w-14 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white flex flex-col items-center justify-center shadow-sm">
               <span id="timerText" class="text-lg font-black leading-none">20</span>
               <span id="timerUnitText" class="text-[9px] font-bold">giây</span>
             </div>
           </div>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-black/40 overflow-hidden p-0.5">
-          <div id="timerBar" class="h-full rounded-full bg-gradient-to-r from-[#26890c] via-[#ffd000] to-[#ff2a85] transition-all duration-150" style="width: 100%;"></div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden p-0.5">
+          <div id="timerBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-150" style="width: 100%;"></div>
         </div>
       </div>
 
       <div class="glass-panel rounded-3xl p-5 sm:p-8 text-center">
-        <h2 id="questionPrompt" class="text-lg sm:text-2xl font-extrabold text-white max-w-3xl mx-auto">...</h2>
+        <h2 id="questionPrompt" class="text-lg sm:text-2xl font-extrabold text-slate-900 max-w-3xl mx-auto">...</h2>
       </div>
 
       <div id="answersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"></div>
 
-      <div id="feedbackBanner" class="hidden glass-panel rounded-2xl p-4 sm:p-5 border border-white/20 animate-pop-in space-y-3">
+      <div id="feedbackBanner" class="hidden glass-panel rounded-2xl p-4 sm:p-5 animate-pop-in space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
               <span id="feedbackTitle" class="text-lg font-black"></span>
-              <span id="feedbackPointsPill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-white/15"></span>
+              <span id="feedbackPointsPill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-800"></span>
             </div>
-            <p id="feedbackExplanation" class="text-xs sm:text-sm text-purple-100/90 mt-1"></p>
+            <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-700 mt-1"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button id="askAiCurrentBtn" type="button" class="px-4 py-3 rounded-2xl font-extrabold text-xs sm:text-sm bg-white/10 hover:bg-white/15 border border-[#ffd000]/45 text-[#ffd000] disabled:opacity-50 cursor-pointer">✨ Giải thích bằng AI</button>
-            <button id="nextQuestionBtn" type="button" class="px-6 py-3 rounded-2xl font-extrabold text-sm bg-[#ff2a85] text-white cursor-pointer">Câu tiếp theo →</button>
+            <button id="askAiCurrentBtn" type="button" class="px-4 py-3 rounded-2xl font-extrabold text-xs sm:text-sm bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 disabled:opacity-50 cursor-pointer">✨ Giải thích bằng AI</button>
+            <button id="nextQuestionBtn" type="button" class="px-6 py-3 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-rose-500 to-orange-500 text-white cursor-pointer">Câu tiếp theo →</button>
           </div>
         </div>
-        <div id="aiFeedbackBox" class="hidden rounded-2xl bg-black/35 border border-[#ff2a85]/35 p-3.5 sm:p-4 text-xs sm:text-sm text-purple-100 leading-relaxed space-y-1.5"></div>
+        <div id="aiFeedbackBox" class="hidden rounded-2xl bg-slate-900 border border-indigo-400/40 p-3.5 sm:p-4 text-xs sm:text-sm text-slate-100 leading-relaxed space-y-1.5"></div>
       </div>
     </section>
 
@@ -311,40 +315,40 @@
     <section id="summaryView" class="hidden animate-pop-in space-y-6">
       <div class="glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-4">
         <div id="summaryTrophy" class="text-5xl sm:text-6xl">🏆</div>
-        <h2 id="summaryHeadline" class="text-2xl sm:text-4xl font-black text-white">Hoàn thành lượt chơi!</h2>
-        <p id="summarySubtext" class="text-sm sm:text-base text-purple-200/80"></p>
+        <h2 id="summaryHeadline" class="text-2xl sm:text-4xl font-black text-slate-900">Hoàn thành lượt chơi!</h2>
+        <p id="summarySubtext" class="text-sm sm:text-base text-slate-600"></p>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-          <div class="rounded-2xl bg-white/10 p-3.5">
-            <div class="text-[11px] uppercase text-purple-200/75 font-bold">Tổng điểm</div>
-            <div id="finalScoreText" class="text-xl sm:text-2xl font-black text-[#ffd000] mt-1">0</div>
+          <div class="surface-soft rounded-2xl p-3.5">
+            <div class="text-[11px] uppercase text-slate-500 font-bold">Tổng điểm</div>
+            <div id="finalScoreText" class="text-xl sm:text-2xl font-black text-amber-600 mt-1">0</div>
           </div>
-          <div class="rounded-2xl bg-white/10 p-3.5">
-            <div class="text-[11px] uppercase text-purple-200/75 font-bold">Chính xác</div>
-            <div id="finalAccuracyText" class="text-xl sm:text-2xl font-black text-emerald-300 mt-1">0%</div>
+          <div class="surface-soft rounded-2xl p-3.5">
+            <div class="text-[11px] uppercase text-slate-500 font-bold">Chính xác</div>
+            <div id="finalAccuracyText" class="text-xl sm:text-2xl font-black text-emerald-600 mt-1">0%</div>
           </div>
-          <div class="rounded-2xl bg-white/10 p-3.5">
-            <div class="text-[11px] uppercase text-purple-200/75 font-bold">Max Streak</div>
-            <div id="finalMaxStreakText" class="text-xl sm:text-2xl font-black text-[#ff7ab5] mt-1">0🔥</div>
+          <div class="surface-soft rounded-2xl p-3.5">
+            <div class="text-[11px] uppercase text-slate-500 font-bold">Max Streak</div>
+            <div id="finalMaxStreakText" class="text-xl sm:text-2xl font-black text-rose-600 mt-1">0🔥</div>
           </div>
-          <div class="rounded-2xl bg-white/10 p-3.5">
-            <div class="text-[11px] uppercase text-purple-200/75 font-bold">Đúng / Sai</div>
-            <div id="finalRightWrongText" class="text-xl sm:text-2xl font-black text-white mt-1">0 / 0</div>
+          <div class="surface-soft rounded-2xl p-3.5">
+            <div class="text-[11px] uppercase text-slate-500 font-bold">Đúng / Sai</div>
+            <div id="finalRightWrongText" class="text-xl sm:text-2xl font-black text-slate-900 mt-1">0 / 0</div>
           </div>
         </div>
 
         <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
-          <button id="practiceMistakesBtn" type="button" class="hidden px-5 py-3 rounded-2xl font-extrabold text-sm bg-amber-400 text-[#1e0929] cursor-pointer">🎯 Ôn lại câu sai</button>
-          <button id="playAgainBtn" type="button" class="px-6 py-3 rounded-2xl font-extrabold text-sm bg-[#ff2a85] text-white cursor-pointer">↻ Chơi lại</button>
-          <button id="loadNewCodeBtn" type="button" class="px-5 py-3 rounded-2xl font-extrabold text-sm bg-[#ffd000] text-[#1e0929] cursor-pointer">📋 Đẩy bộ đề mới</button>
-          <button id="backToLobbyBtn" type="button" class="px-5 py-3 rounded-2xl font-bold text-sm bg-white/10 border border-white/15 cursor-pointer">Về trang chủ</button>
+          <button id="practiceMistakesBtn" type="button" class="hidden px-5 py-3 rounded-2xl font-extrabold text-sm bg-amber-400 hover:bg-amber-300 text-slate-900 cursor-pointer">🎯 Ôn lại câu sai</button>
+          <button id="playAgainBtn" type="button" class="px-6 py-3 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-rose-500 to-orange-500 text-white cursor-pointer">↻ Chơi lại</button>
+          <button id="loadNewCodeBtn" type="button" class="px-5 py-3 rounded-2xl font-extrabold text-sm bg-sky-500 hover:bg-sky-600 text-white cursor-pointer">📋 Đẩy bộ đề mới</button>
+          <button id="backToLobbyBtn" type="button" class="px-5 py-3 rounded-2xl font-bold text-sm bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 cursor-pointer">Về trang chủ</button>
         </div>
       </div>
 
       <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-lg font-extrabold">🔍 Xem lại đáp án</h3>
-          <span id="reviewSummaryCount" class="text-xs sm:text-sm font-bold text-[#ffd000]"></span>
+          <h3 class="text-lg font-extrabold text-slate-900">🔍 Xem lại đáp án</h3>
+          <span id="reviewSummaryCount" class="text-xs sm:text-sm font-bold text-indigo-700"></span>
         </div>
         <div id="reviewList" class="space-y-3.5"></div>
       </div>
@@ -352,83 +356,83 @@
   </main>
 
   <!-- DRAWER -->
-  <div id="builderOverlay" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden"></div>
-  <aside id="builderDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-2xl bg-[#1e0929] border-l border-white/15 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
-    <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-[#2e0f3d]">
-      <h2 id="builderTitle" class="text-lg font-black">Nhập &amp; Quản Lý Bộ Đề</h2>
-      <button id="closeBuilderBtn" type="button" class="w-10 h-10 rounded-xl bg-white/10 font-bold cursor-pointer">✕</button>
+  <div id="builderOverlay" class="fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-sm hidden"></div>
+  <aside id="builderDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-2xl bg-white border-l border-slate-200 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col text-slate-900">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-rose-50 via-amber-50 to-sky-50">
+      <h2 id="builderTitle" class="text-lg font-black text-slate-900">Nhập &amp; Quản Lý Bộ Đề</h2>
+      <button id="closeBuilderBtn" type="button" class="w-10 h-10 rounded-xl bg-white border border-slate-200 font-bold cursor-pointer">✕</button>
     </div>
 
-    <div class="px-5 py-2.5 border-b border-white/10 bg-[#250c32] flex flex-wrap items-center justify-between gap-2">
-      <div class="inline-flex rounded-xl bg-black/40 p-1 border border-white/10">
-        <button id="tabBulkMode" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#ff2a85] text-white cursor-pointer">1. Dán mã nhanh</button>
-        <button id="tabFormMode" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-purple-200 cursor-pointer">2. Tạo / Sửa thủ công</button>
+    <div class="px-5 py-2.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+      <div class="inline-flex rounded-xl bg-slate-200/80 p-1">
+        <button id="tabBulkMode" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-500 text-white cursor-pointer">1. Dán mã nhanh</button>
+        <button id="tabFormMode" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 cursor-pointer">2. Tạo / Sửa thủ công</button>
       </div>
-      <button id="drawerClearCurrentSetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-200 border border-rose-400/30 cursor-pointer">🗑️ Xóa câu hỏi đề này</button>
+      <button id="drawerClearCurrentSetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">🗑️ Xóa câu hỏi đề này</button>
     </div>
 
     <div class="flex-1 overflow-y-auto p-5 space-y-5">
       <div id="bulkModePanel" class="space-y-4">
-        <div class="rounded-2xl bg-[#2e0f3d]/90 border border-white/12 p-4 space-y-3">
+        <div class="surface-soft rounded-2xl p-4 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="targetSetNameInput" type="text" placeholder="Tên bộ đề đích (để trống nếu dùng đề hiện tại)..." class="sm:col-span-8 rounded-xl bg-black/45 border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-white outline-none" />
+            <input id="targetSetNameInput" type="text" placeholder="Tên bộ đề đích (để trống nếu dùng đề hiện tại)..." class="sm:col-span-8 rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none" />
             <div class="sm:col-span-4 flex items-center gap-1.5">
-              <span class="text-xs font-bold text-[#ffd000] shrink-0">⏱️ Giây/câu:</span>
-              <input id="bulkDefaultTimeInput" type="number" min="5" max="300" value="20" class="w-full rounded-xl bg-black/45 border border-white/15 px-2.5 py-2 text-xs sm:text-sm font-bold text-white outline-none" />
+              <span class="text-xs font-bold text-amber-700 shrink-0">⏱️ Giây/câu:</span>
+              <input id="bulkDefaultTimeInput" type="number" min="5" max="300" value="20" class="w-full rounded-xl bg-white border border-slate-300 px-2.5 py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none" />
             </div>
           </div>
 
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-[#ffd000]">Dán JSON hoặc văn bản câu hỏi</span>
-            <button id="clearTextareaBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/10 cursor-pointer">🧹 Xóa ô nhập</button>
+            <span class="text-xs font-extrabold text-indigo-700">Dán JSON hoặc văn bản câu hỏi</span>
+            <button id="clearTextareaBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 cursor-pointer">🧹 Xóa ô nhập</button>
           </div>
-          <textarea id="bulkPasteTextarea" rows="10" class="w-full rounded-xl bg-black/45 border border-white/15 px-3.5 py-3 text-xs font-mono text-white outline-none"></textarea>
+          <textarea id="bulkPasteTextarea" rows="10" class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-3 text-xs font-mono text-slate-900 outline-none"></textarea>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button id="saveAsNewSetBtn" type="button" class="py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-[#ff2a85] text-white cursor-pointer">💾 Lưu thành bộ đề riêng</button>
-            <button id="appendImportBtn" type="button" class="py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-white/10 border border-white/15 text-white cursor-pointer">➕ Nạp thêm vào bộ đề đích</button>
+            <button id="saveAsNewSetBtn" type="button" class="py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-rose-500 hover:bg-rose-600 text-white cursor-pointer">💾 Lưu thành bộ đề riêng</button>
+            <button id="appendImportBtn" type="button" class="py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-900 cursor-pointer">➕ Nạp thêm vào bộ đề đích</button>
           </div>
         </div>
-        <div class="rounded-2xl bg-[#2e0f3d]/70 border border-white/10 p-4 space-y-2">
-          <span class="text-xs font-extrabold text-purple-200/80 block">Câu hỏi trong đề (<span id="bulkLoadedCount">0</span>)</span>
+        <div class="surface-soft rounded-2xl p-4 space-y-2">
+          <span class="text-xs font-extrabold text-slate-600 block">Câu hỏi trong đề (<span id="bulkLoadedCount">0</span>)</span>
           <div id="bulkLoadedList" class="space-y-2 max-h-48 overflow-y-auto"></div>
         </div>
       </div>
 
       <div id="formModePanel" class="hidden space-y-4">
-        <div class="rounded-2xl bg-[#2e0f3d]/90 border border-white/12 p-4 sm:p-5 space-y-3.5">
+        <div class="surface-soft rounded-2xl p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between">
-            <span id="formHeaderTitle" class="text-xs font-extrabold text-[#ffd000]">Thêm câu hỏi</span>
-            <button id="resetFormFieldsBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 cursor-pointer">+ Câu mới</button>
+            <span id="formHeaderTitle" class="text-xs font-extrabold text-indigo-700">Thêm câu hỏi</span>
+            <button id="resetFormFieldsBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 cursor-pointer">+ Câu mới</button>
           </div>
-          <textarea id="qPromptInput" rows="2" placeholder="Nội dung câu hỏi *" class="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2 text-sm text-white outline-none"></textarea>
+          <textarea id="qPromptInput" rows="2" placeholder="Nội dung câu hỏi *" class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none"></textarea>
           <div class="grid grid-cols-2 gap-3">
-            <select id="qCorrectSelect" class="rounded-xl bg-black/50 border border-emerald-400/45 px-3 py-2 text-sm font-bold text-emerald-200 outline-none">
+            <select id="qCorrectSelect" class="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-sm font-bold text-emerald-900 outline-none">
               <option value="0">Đáp án đúng: A</option>
               <option value="1">Đáp án đúng: B</option>
               <option value="2">Đáp án đúng: C</option>
               <option value="3">Đáp án đúng: D</option>
             </select>
-            <input id="qTimeInput" type="number" min="5" max="300" value="20" placeholder="Giây/câu" class="rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
+            <input id="qTimeInput" type="number" min="5" max="300" value="20" placeholder="Giây/câu" class="rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none" />
           </div>
           <div class="space-y-2">
-            <input id="qOpt0" type="text" placeholder="Đáp án A *" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
-            <input id="qOpt1" type="text" placeholder="Đáp án B *" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
-            <input id="qOpt2" type="text" placeholder="Đáp án C *" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
-            <input id="qOpt3" type="text" placeholder="Đáp án D *" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
+            <input id="qOpt0" type="text" placeholder="Đáp án A *" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none" />
+            <input id="qOpt1" type="text" placeholder="Đáp án B *" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none" />
+            <input id="qOpt2" type="text" placeholder="Đáp án C *" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none" />
+            <input id="qOpt3" type="text" placeholder="Đáp án D *" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none" />
           </div>
-          <textarea id="qExplainInput" rows="2" placeholder="Giải thích (tùy chọn)" class="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2 text-sm text-white outline-none"></textarea>
-          <button id="saveManualQuestionBtn" type="button" class="w-full py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-[#ff2a85] to-[#8b1ec4] text-white cursor-pointer">💾 Lưu câu hỏi</button>
+          <textarea id="qExplainInput" rows="2" placeholder="Giải thích (tùy chọn)" class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none"></textarea>
+          <button id="saveManualQuestionBtn" type="button" class="w-full py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-sky-500 to-indigo-600 text-white cursor-pointer">💾 Lưu câu hỏi</button>
         </div>
-        <div class="rounded-2xl bg-[#2e0f3d]/70 border border-white/10 p-4 space-y-2">
-          <span class="text-xs font-extrabold text-purple-200/80 block">Danh sách câu hỏi (<span id="formLoadedCount">0</span>)</span>
+        <div class="surface-soft rounded-2xl p-4 space-y-2">
+          <span class="text-xs font-extrabold text-slate-600 block">Danh sách câu hỏi (<span id="formLoadedCount">0</span>)</span>
           <div id="formLoadedList" class="space-y-2 max-h-48 overflow-y-auto"></div>
         </div>
       </div>
     </div>
 
-    <div class="px-5 py-3.5 border-t border-white/10 bg-[#2e0f3d] flex items-center justify-between">
-      <span class="text-xs font-semibold">Đề hiện tại: <strong id="drawerTotalCount" class="text-[#ffd000]">0</strong> câu</span>
-      <button id="playFromDrawerBtn" type="button" disabled class="px-5 py-2.5 rounded-xl font-extrabold text-sm disabled:opacity-45 bg-[#ff2a85] text-white cursor-pointer">▶ Chơi ngay</button>
+    <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+      <span class="text-xs font-semibold text-slate-700">Đề hiện tại: <strong id="drawerTotalCount" class="text-rose-600">0</strong> câu</span>
+      <button id="playFromDrawerBtn" type="button" disabled class="px-5 py-2.5 rounded-xl font-extrabold text-sm disabled:opacity-45 bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer">▶ Chơi ngay</button>
     </div>
   </aside>
 
